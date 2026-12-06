@@ -5,7 +5,8 @@ name: Daily Briefing
 # 亦可手动触发。
 on:
   schedule:
-    - cron: "17 0 * * *"  # UTC 00:17 每日
+    - cron: "17 0 * * *"  # 主窗口：北京时间 08:17
+    - cron: "47 4 * * *"  # 兜底窗口：北京时间 12:47（防 GitHub 定时丢失）
   workflow_dispatch:
     inputs:
       date:
@@ -33,19 +34,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      - name: Skip backup schedule if today already published
+        id: check
+        run: |
+          today="$(TZ=Asia/Shanghai date +%F)"
+          if [[ "${GITHUB_EVENT_NAME}" == "schedule" && -f "docs/_posts/${today}-daily-briefing.md" ]]; then
+            echo "Briefing docs/_posts/${today}-daily-briefing.md already exists; skipping backup run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install uv
+        if: steps.check.outputs.skip != 'true'
         uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.13.7"
           enable-cache: true
 
       - name: Set up Python
+        if: steps.check.outputs.skip != 'true'
         run: uv python install 3.12
 
       - name: Install dependencies
+        if: steps.check.outputs.skip != 'true'
         run: uv sync --locked --extra dev
 
       - name: Run daily pipeline
+        if: steps.check.outputs.skip != 'true'
         env:
           PYTHONUNBUFFERED: "1"  # 强制无缓冲,CI 管道下进度/日志立即可见
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -66,6 +82,7 @@ jobs:
           uv run rss-reader "${args[@]}"
 
       - name: Commit and push briefing
+        if: steps.check.outputs.skip != 'true'
         env:
           BACKFILL_DATE: ${{ github.event.inputs.date }}
           BACKFILL_UNTIL: ${{ github.event.inputs.until }}
