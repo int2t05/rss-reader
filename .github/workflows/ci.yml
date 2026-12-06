@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Python and JavaScript checks
+    name: Python, JS, and static site build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,33 +41,13 @@ jobs:
       - name: Run offline tests
         run: uv run pytest -m "not network and not llm"
 
+      - name: Build static site
+        run: uv run python -m src.publish.build_site
+
       - name: Set up Node.js
         uses: actions/setup-node@v7.1.0
         with:
           node-version: 22
 
       - name: Check browser scripts
-        run: for file in docs/assets/js/*.js; do node --check "$file"; done
-
-  site-build:
-    name: Build GitHub Pages site
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: docs
-        env:
-          BUNDLE_FROZEN: "true"
-
-      - name: Build site
-        working-directory: docs
-        run: bundle exec jekyll build
-        env:
-          JEKYLL_ENV: production
+        run: node --check src/publish/assets/app.js

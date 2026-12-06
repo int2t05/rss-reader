@@ -1,0 +1,128 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   rss-reader 设计令牌（共享冷石板底座 + 暖琥珀 Amber 品牌色）
+   经 Refactoring UI generate_palette.py 生成 + check_contrast.py WCAG AA 校验
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --neutral-50:  #fbfdff;
+  --neutral-100: #f7fbfd;
+  --neutral-200: #d4dee2;
+  --neutral-300: #b3c0c6;
+  --neutral-400: #939ea9;
+  --neutral-500: #737b8c;
+  --neutral-600: #5f6576;
+  --neutral-700: #4b5060;
+  --neutral-800: #373a4a;
+  --neutral-900: #242533;
+  --neutral-950: #12131e;
+
+  /* 暖琥珀 Amber */
+  --primary-50:  #fffdf6;
+  --primary-100: #fffbeb;
+  --primary-200: #ffeba2;
+  --primary-300: #f6cb63;
+  --primary-400: #df9732;
+  --primary-500: #b45d14;
+  --primary-600: #a44a0d;
+  --primary-700: #943806;
+  --primary-800: #822700;
+  --primary-900: #6b1a00;
+  --primary-950: #3b0800;
+
+  --success-100: #ebfffb;
+  --success-300: #6cddbe;
+  --success-900: #096225;
+
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-lg:   18px;
+  --text-xl:   20px;
+  --text-2xl:  24px;
+  --text-3xl:  30px;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --leading-tight:   1.25;
+  --leading-snug:    1.45;
+  --leading-normal:  1.65;
+
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-full: 9999px;
+
+  --border-1: 1px;
+  --border-2: 2px;
+
+  --shadow-xs: 0 1px 2px rgba(18, 19, 30, 0.04);
+  --shadow-sm: 0 1px 3px rgba(18, 19, 30, 0.06), 0 1px 2px rgba(18, 19, 30, 0.04);
+
+  --surface-canvas:   var(--neutral-100);
+  --surface-card:     #ffffff;
+  --surface-subtle:   var(--neutral-50);
+  --surface-header:   rgba(247, 251, 253, 0.86);
+
+  --text-primary:     var(--neutral-900);
+  --text-secondary:   var(--neutral-700);
+  --text-muted:       var(--neutral-600);
+
+  --border-subtle:    rgba(36, 37, 51, 0.09);
+  --border-default:   rgba(36, 37, 51, 0.16);
+
+  --brand:            var(--primary-500);
+  --brand-hover:      var(--primary-700);
+  --brand-soft:       var(--primary-100);
+  --brand-soft-text:  var(--primary-900);
+  --brand-on-solid:   #ffffff;
+  --focus-ring:       rgba(180, 93, 20, 0.3);
+
+  --read-bg:          var(--success-100);
+  --read-text:        var(--success-900);
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --surface-canvas:   var(--neutral-950);
+  --surface-card:     #1a1c28;
+  --surface-subtle:   var(--neutral-900);
+  --surface-header:   rgba(18, 19, 30, 0.86);
+
+  --text-primary:     var(--neutral-100);
+  --text-secondary:   var(--neutral-300);
+  --text-muted:       var(--neutral-400);
+
+  --border-subtle:    rgba(212, 222, 226, 0.09);
+  --border-default:   rgba(212, 222, 226, 0.18);
+
+  --brand:            var(--primary-300);
+  --brand-hover:      var(--primary-200);
+  --brand-soft:       var(--primary-950);
+  --brand-soft-text:  var(--primary-200);
+  --brand-on-solid:   var(--neutral-950);
+  --focus-ring:       rgba(246, 203, 99, 0.35);
+
+  --read-bg:          #0a2b1d;
+  --read-text:        var(--success-300);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.24);
+
+  color-scheme: dark;
+}

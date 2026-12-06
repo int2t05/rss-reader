@@ -1,13 +1,12 @@
 name: "Build and Deploy Pages"
 
-# Chirpy 主题不在 GitHub Pages 白名单,需 Actions 构建。
-# 触发:① docs/** 变更 push;② Daily Briefing workflow 完成后(GITHUB_TOKEN 的
-# push 不触发其他 workflow,需 workflow_run 显式监听,否则日报不重建站点)。
+# 触发: ① docs/_posts/** 或站点生成器变更 push; ② Daily Briefing workflow 完成后重建站点。
 on:
   push:
     branches: [main]
     paths:
-      - "docs/**"
+      - "docs/_posts/**"
+      - "src/publish/**"
       - ".github/workflows/pages-deploy.yml"
   workflow_dispatch:
   workflow_run:
@@ -30,22 +29,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
-          ref: main  # workflow_run 触发时取最新 main(含 daily 刚提交的日报)
+          ref: main
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
         with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: docs
-        env:
-          BUNDLE_FROZEN: "true"
+          version: "0.13.7"
 
-      - name: Build site
-        working-directory: docs
-        run: bundle exec jekyll build
-        env:
-          JEKYLL_ENV: production
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Build pure static site
+        run: uv run --no-sync python -m src.publish.build_site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.0
