@@ -6,7 +6,8 @@ name: Daily Briefing
 on:
   schedule:
     - cron: "17 0 * * *"  # 主窗口：北京时间 08:17
-    - cron: "47 4 * * *"  # 兜底窗口：北京时间 12:47（防 GitHub 定时丢失）
+    - cron: "47 4 * * *"  # 兜底窗口一：北京时间 12:47
+    - cron: "29 11 * * *" # 兜底窗口二：北京时间 19:29（低峰防丢调度）
   workflow_dispatch:
     inputs:
       date:
