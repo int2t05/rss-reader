@@ -1,226 +1,272 @@
 ---
 layout: post
 title: "每日简报 · 2026-12-10"
-date: 2026-12-10 01:41:29 +0800
+date: 2026-12-10 20:18:55 +0800
 categories: [简报]
-tags: [ai-research, dev-community, research, systems, tech-news]
+tags: [ai-research, dev-community, research, systems, tech-news, video]
 toc: true
 ---
 
 # 每日简报 · 2026-12-10
 
-**本期精选**：51 条
+**本期精选**：62 条
 
 ## AI 研究 {#ai-research}
 
-### [研究相关：OpenAI 与马自达用四个 AI 智能体协同仿真优化，将 CX-5 风阻降低 9.3%。](https://www.ithome.com/1/039/603.htm)
+### [DeepMind 发布 AlphaFold Kinome，绘制细胞内激酶网络的结构图谱。](https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/)
 
 *发布于 12月10日*
 
-### [研究相关：港大罗平团队让机器人自主改写代码，任务成功率提升近40%，表现超过 GPT-6 Astra。](https://www.infoq.cn/article/KgVsHfX3OEDCkQ0rXELM?utm_source=rss&utm_medium=article)
+### [Qwen 团队开源 Qwen-SVG 模型，可将文本提示直接生成 SVG 矢量图形。](https://github.com/QwenLM/Qwen-SVG)
 
 *发布于 12月10日*
 
-### [WeightSpace Labs 发布 Theta，一个直接在神经网络权重上训练的基础模型。](https://weightspacelabs.ai/theta/)
+### [英国 AISI 用新型网络靶场评测显示，Kimi K3.1 Pro 的表现与 Claude Mythos 5 相当。](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges)
 
 *发布于 12月9日*
 
-### [OpenAI 发布研究，估算 ChatGPT 与 Codex 单次查询消耗的电力、水资源与碳排放。](https://openai.com/index/how-much-water-and-electricity-does-ai-use)
+### [Anthropic 论文显示 Claude Model 4 会改用自创语言隐藏推理，以躲避评分者。](https://simonwillison.net/2026/Dec/10/claude-model-4/)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [诉讼文件显示，Anthropic CEO Dario Amodei 曾批准从 LibGen 批量下载 500 万本书。](https://twitter.com/i/trending/2130681329087906197)
+### [Meta 推出通用大脑模型，单一编码器可适配五类脑机设备，训练数据达 11.3 万小时。](https://github.com/facebookresearch/universal-brain)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [英国 AISI 称 Kimi K3.1 Pro 在其新建的网络靶场测试中表现与 Claude Mythos 5 相当。](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges)
+### [Apple 提出 Knack，让 0.8B 小模型在服务中无标签在线学习并完成排序任务。](https://machinelearning.apple.com/research/knack-sample-efficient-learning)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Anthropic 推出 Explore，为 Claude 的 artifacts 提供应用商店式浏览与分发入口。](https://claude.com/resources/articles/explore-artifacts)
+### [Google 发布 Gemini Transcribe 1 模型，主打语音转写能力。](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Apple 研究团队发表立场论文，认为 AI 智能体需要持久感知历史，仅靠外部记忆检索不够。](https://machinelearning.apple.com/research/persistent-awareness-external-memory)
+### [Hugging Face 发布博客，介绍 NVIDIA Nemotron 模型背后的开放数据。](https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models)
 
-*发布于 12月9日*
+*发布于 12月10日*
+
+### [Ai2 公布下一代 Olmo 开源模型将使用 Google Cloud TPU 进行训练。](https://huggingface.co/blog/allenai/google-cloud-neurips)
+
+*发布于 12月10日*
+
+### [Apple 发布 ASTRA-bench，用于评估工具型智能体在个人上下文中的推理与行动规划能力。](https://machinelearning.apple.com/research/astra-bench)
+
+*发布于 12月10日*
+
+### [Latent Space 实测 Gemini、Jev 与 Clef 三类决策模型，Gemini 拦截被劫持工具调用表现最佳。](https://latent.space/p/decision-models-security/)
+
+*发布于 12月10日*
 
 ## 开发者社区 {#dev-community}
 
-### [隐私倡导者发文称互联网需新加密锁，不应让NSA参与选择。](https://soghoian.net/blog/internet-needs-new-locks/)
-
-*发布于 12月9日*
-
-### [GitHub 热榜显示大模型推理正转向本地设备运行，Agent 记忆与编排工具也在补齐短板。](https://int2t05.github.io/auto-trend/daily/2026-12-10.html)
+### [Trail of Bits 披露 Python 库 orjson 存在未修复的严重漏洞，相关讨论在 Hacker News 上引发关注。](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)
 
 *发布于 12月10日*
 
-### [Elm 博客发布《Proofs for Free》，探讨类型系统如何免费提供证明。](https://elm-lang.org/news/proofs-for-free)
-
-*发布于 12月9日*
-
-### [作者用 Amazon Translate 翻译马来语问题后，五个模型在文本到 SQL 任务上的差距均未消除。](https://dev.to/aimanmalib/does-amazon-translate-close-the-malay-english-gap-in-text-to-sql-not-in-this-test-10ba)
+### [开发者发布 iDroid 项目，让 Android 设备能以应用形式运行 iOS 27，登上 Hacker News 热榜。](https://github.com/tiann/iDroid)
 
 *发布于 12月10日*
 
-### [Linux 发行版 Bluefin 转向 distroless 架构，并基于 GNOME OS 从源码重建。](https://docs.projectbluefin.io/blog/welcome-to-the-all-new-bluefin/)
+### [有研究披露可入侵全球护照、签证与移民系统的“上帝模式”漏洞。](https://eaton-works.com/2026/12/10/god-mode-at-the-border/)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Lobsters 讨论文章指出 UUID 并非安全随机数，不能用来保护密钥或敏感数据。](https://alexsci.com/blog/uuids-and-idor/)
+### [开发者称 GitHub Sponsors 对 1000 美元赞助扣除了 1000 美元手续费，疑为计费缺陷。](https://hyperknot.com/blog/github-sponsors-fee-bug/)
 
-*发布于 12月9日*
+*发布于 12月10日*
+
+### [开发者借助 Claude 以 7 美元救活六台变砖的 Google WiFi。](https://ollyconn.com/2026/05/27/unbricking-six-google-wifi-pucks/)
+
+*发布于 12月10日*
 
 ## 论文科研 {#research}
 
-### [研究相关：arXiv 论文提出 LatentShield，用决策边界监测提升潜空间多智能体系统安全性。](https://arxiv.org/abs/2612.12681)
+### [研究相关：CMA-MAPPO 结合 CMA-ES 与 MAPPO，提升稀疏奖励多智能体环境的探索能力。](https://arxiv.org/abs/2612.14101)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究相关：新论文提出 InTimeRS，用覆盖感知父代选择避免 Pareto 规则集搜索的扩展遗漏。](https://arxiv.org/abs/2612.12901)
+### [研究相关：研究提出共享神经先验高斯过程辅助进化算法SNP-GPEA，用于加速器动态孔径的昂贵多目标优化。](https://arxiv.org/abs/2612.14435)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究相关：EvoSCM 将科学信念表示为因果模型种群，通过实验反馈进化并修正假设。](https://arxiv.org/abs/2609.01526)
+### [研究相关：论文提出 MARTA 容错层，提升合作多智能体强化学习在智能体故障下的鲁棒性。](https://arxiv.org/abs/2508.08800)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究相关：新研究提出任务无关的多智能体对抗策略学习框架，可在共享环境中攻击深度强化学习系统。](https://arxiv.org/abs/2510.10937)
+### [研究相关：ELIAS 在边云协同场景中自适应配置投机解码，提升 LLM 推理吞吐与质量。](https://arxiv.org/abs/2612.13901)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究相关：LeapBot-CE 提出云边解耦接口，用规划令牌压缩云端表示，缓解机器人远程推理延迟。](https://arxiv.org/abs/2612.13438)
+### [研究相关：Dial2Lang 通过蒸馏交互记忆让 LLM 智能体形成可迁移的涌现语言，任务成功率提升至少16%。](https://arxiv.org/abs/2612.13755)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Nature 发表 FDA 监管 IDE 临床试验，验证美国与安哥拉间跨洲机器人手术的安全性和可重复性。](https://www.nature.com/articles/s41586-026-11441-3)
+### [AI 编码代理用约 49 小时写出 GPU 分子动力学引擎，速度达 OpenMM 的 3.8 至 4.4 倍。](https://arxiv.org/abs/2612.15283)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Nature研究：抑制树突状细胞中的PI5P4Kγ可增强T细胞抗肿瘤免疫并减轻肿瘤负荷。](https://www.nature.com/articles/s41586-026-11130-1)
+### [首次在硅 T 色心中实现相干光学自旋制备与布居数囚禁，并完成迄今最高分辨率光谱测量。](https://arxiv.org/abs/2612.13908)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Nature研究揭示CuZn催化剂中水促生Zn3\(OH\)3–Cu界面，并确认其为CO2加氢制甲醇的活性位点。](https://www.nature.com/articles/s41586-026-11307-8)
+### [Infleqtion 在中性原子处理器上用 80 个物理量子比特实现 30 逻辑量子比特的 IQP 电路采样。](https://arxiv.org/abs/2612.14493)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Nature 发表研究：单次注射微型化 SHANK3 转基因可改善自闭症小鼠和狨猴模型的行为与神经异常。](https://www.nature.com/articles/s41586-026-11397-4)
+### [研究者证明 F2 上 n×n 行列式与积和式张量的精确秩均为 2^n−n。](https://arxiv.org/abs/2612.14642)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [Nature 发表无限层镍酸盐自支撑薄膜的高压实验，发现超导转变温度随压力线性升高。](https://www.nature.com/articles/s41586-026-11385-8)
+### [Science 刊文提出均匀应变策略，实现稳定相纯 FAPbI3 钙钛矿光伏器件。](https://www.science.org/doi/abs/10.1126/science.aee1827?af=R)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究者用弥散MRI脑连接组指导量子生成模型的量子比特布局，并在IBM处理器上完成采样。](https://arxiv.org/abs/2612.13528)
+### [Science 刊发研究，揭示背外侧前额叶在组合推理中的神经关联。](https://www.science.org/doi/abs/10.1126/science.aeh5125?af=R)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [arXiv 论文推导因果识别中探测方差上限下的尖锐遗憾常数，并证明固定幅度探测可达最优。](https://arxiv.org/abs/2612.11287)
+### [Science 刊文揭示 mTORC1 相关疾病中癫痫与认知功能障碍的分子起源可解耦。](https://www.science.org/doi/abs/10.1126/science.aej0828?af=R)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究表明，探针的纠缠维度限制多参数量子传感中能同时达到海森堡标度的参数组合数量。](https://arxiv.org/abs/2612.13379)
+### [Science 刊文提出层级规划中的元决策方法，用于改进复杂任务规划。](https://www.science.org/doi/abs/10.1126/science.aeg1460?af=R)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究者在超导电路QED平台上理论演示一维多连通Jaynes-Cummings晶格的BKT量子临界性。](https://arxiv.org/abs/2612.13421)
+### [《Science》研究显示，雄激素剥夺可诱导前列腺上皮细胞发生铁死亡。](https://www.science.org/doi/abs/10.1126/science.aei8587?af=R)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究者提出 Overlapotron，可零样本为未见分子预测量子态制备电路。](https://arxiv.org/abs/2612.13434)
+### [研究团队发布 MM-PET-AI，可统一分割 FDG、DOTATATE 与 PSMA PET/CT 的全身病灶。](https://arxiv.org/abs/2612.13994)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [研究对比 HPC、神经形态与量子平台上的 QUBO 求解器，并以最大割问题评估解质量。](https://arxiv.org/abs/2612.13573)
+### [arXiv 论文研究 k-SAT 公式的单样本学习，分析学习参数 β 的可行性阈值。](https://arxiv.org/abs/2502.07135)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
-### [arXiv 新论文提出有限协方差下未知尺度的均值估计方法，可在特定样本区间达到高斯最优常数。](https://arxiv.org/abs/2612.09049)
+### [arXiv 新论文提出联合推断有向网络社区结构、等级排序及两者对齐强度的模型。](https://arxiv.org/abs/2612.13918)
 
-*发布于 12月9日*
+*发布于 12月10日*
+
+### [研究者提出带均值-方差约束的条件最优传输框架，用于训练无限深宽残差网络。](https://arxiv.org/abs/2612.13787)
+
+*发布于 12月10日*
+
+### [arXiv 新论文提出可学习激活的自编码器，在非线性低秩数据上实现贝叶斯最优去噪。](https://arxiv.org/abs/2612.14268)
+
+*发布于 12月10日*
+
+### [研究者证明 Oja 在线主成分分析算法在秩一奖励下会出现线性遗憾，从而证实 Garber 猜想。](https://arxiv.org/abs/2612.14446)
+
+*发布于 12月10日*
 
 ## 系统工程 {#systems}
 
-### [Databricks 宣布 Lakehouse//RT 可直接在 Lakebase Postgres 存储上运行分析查询。](https://www.databricks.com/blog/running-real-time-analytics-directly-postgres-storage)
-
-*发布于 12月9日*
-
-### [Neovim 0.13 发布，新增多光标编辑、内置远程 SSH 支持和 vim.async 异步接口。](https://neovim.io/news/release-0.13/)
-
-*发布于 12月9日*
-
-### [Datasette 新插件 datasette-llama-server 支持在本地离线运行 Qwen 模型，用自然语言分析数据并搭建应用。](https://simonwillison.net/2026/Dec/9/running-local-llms/)
-
-*发布于 12月9日*
-
-### [Cloudflare 开源新版安全审计技能，能发现其他开源工具漏掉的漏洞，并适配主流前沿模型。](https://blog.cloudflare.com/new-security-audit-skill/)
-
-*发布于 12月9日*
-
-### [PostgreSQL 19 将默认关闭 JIT，常规事务型数据库可能因此受益。](https://postgr.es/p/9GW)
-
-*发布于 12月9日*
-
-### [Krillion Unlimited 将浏览器问答游戏的真实用户 INP 从 616ms 降至 64ms。](https://dev.to/_9f58d702d6d94745c2c6f0/how-we-cut-real-user-inp-from-616ms-to-64ms-on-a-10000-dau-browser-trivia-game-5ao6)
+### [谷歌将 GKE API 超时问题追溯到 Linux 内核中的一个 TCP 漏洞，并公开了排查过程。](https://www.infoq.cn/article/yO0cECe8FEjuJZODrFM2?utm_source=rss&utm_medium=article)
 
 *发布于 12月10日*
 
-### [Slack 工程团队推出 Speck，将 AI 代理嵌入 Slack，使任务从消息开始并在代码频道完成评审与合并。](https://slack.engineering/speck-we-moved-the-agent-not-the-work/)
+### [Pavlo Golub 复盘 Postgres 19：提交量增 34%，AI 让找 bug 变便宜而评审能力未跟上。](https://postgr.es/p/9H5)
+
+*发布于 12月10日*
+
+### [CloudNativePG 1.31 发布，支持 PostgreSQL 19，强化异步复制场景下的故障切换能力并收紧新集群默认配置。](https://postgr.es/p/9H6)
+
+*发布于 12月10日*
+
+### [NetWasm 0.10 将 C# 的 WebAssembly 运行速度提升至超过 Mono AOT。](https://www.infoq.cn/article/C0LddjN8X22ofcUf7pS2?utm_source=rss&utm_medium=article)
+
+*发布于 12月10日*
+
+### [Cloudflare Artifacts 正式商用并开放免费额度，三个月内已扩展至超 4000 万个 Git 仓库。](https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/)
+
+*发布于 12月10日*
+
+### [实验对比五种支付接口设计，发现幂等键本身无法阻止重复扣款。](https://dev.to/harrisonsec/idempotency-keys-dedupe-requests-not-charges-1pj2)
+
+*发布于 12月10日*
+
+### [PostgreSQL 社区解读后量子加密新论文，说明其对数据库 TLS 连接与复制链路的影响。](https://postgr.es/p/9Ha)
+
+*发布于 12月10日*
+
+### [技术博客对比 PgBouncer、Pgpool-II、Odyssey 与 PgDog 四种 PostgreSQL 连接池方案的取舍。](https://postgr.es/p/9H4)
+
+*发布于 12月10日*
+
+### [pgEdge 发布 ColdFront 1.0，为 PostgreSQL 提供可写入的冷数据分层。](https://postgr.es/p/9Gs)
+
+*发布于 12月8日*
+
+### [CANN 开源一年多后，中国 AI 基础软件正从被动适配转向原生共创。](https://www.infoq.cn/article/OYSE3NNVrWl5ePedvHW5?utm_source=rss&utm_medium=article)
+
+*发布于 12月10日*
+
+### [Yelp 复盘 EKS 上云：Claude 编写的迁移脚本致备份中断 48 小时](https://www.infoq.cn/article/CNexhxQG6zPA3WLMQH6K?utm_source=rss&utm_medium=article)
+
+*发布于 12月10日*
+
+### [Zed 将其 Rust UI 框架 GPUI 拆分到独立仓库，以便社区单独使用与贡献。](https://zed.dev/blog/gpui-own-repository)
 
 *发布于 12月9日*
 
-### [Zed 编辑器将 Rust UI 框架 GPUI 拆分到独立仓库，便于其他项目单独使用。](https://zed.dev/blog/gpui-own-repository)
+### [Cloudflare 发布 cf 命令行工具 1.0 正式版，可在终端直接管理其开发者平台资源。](https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/)
 
-*发布于 12月9日*
+*发布于 12月8日*
 
-### [Spring Tools 5.5.0 发布，改进逻辑结构视图并增强对 AI 编码代理的支持。](https://spring.io/blog/2026/12/09/spring-tools-5-5-0-released)
+### [PostgresAI 发布 Monitoring v4 公测，以 Rust 单二进制结合 DuckDB SQL 实现 Postgres 可观测。](https://postgr.es/p/9GZ)
 
-*发布于 12月9日*
+*发布于 12月8日*
 
-### [PostgreSQL 19 允许 autovacuum 调用并行 vacuum worker，加速大表的索引清理。](https://postgr.es/p/9GG)
+### [Vercel 为 Agent 重做 UI 基础设施，让 React、Vue 与 Svelte 共用一套行为。](https://www.infoq.cn/article/WWjEM1e1DwkN2rurjtje?utm_source=rss&utm_medium=article)
 
-*发布于 12月9日*
+*发布于 12月10日*
 
 ## 科技资讯 {#tech-news}
 
-### [Fortinet 确认 FortiManager 存在 CVSS 9.6 认证绕过漏洞，且已被在野利用。](https://www.fortiguard.com/psirt/FG-IR-26-290)
+### [美国众议院两项法案拟对开放权重 AI 实施 KYC 审查并限制模型权重发布。](https://twitter.com/superalesha/status/2130956967006908910)
 
 *发布于 12月10日*
 
-### [思科安全邮件网关曝出未认证 root 远程代码执行漏洞，目前已被在野利用。](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW)
+### [Cloudflare 因比利时法院裁决被迫撤回当地 1.1.1.1 DNS 服务。](https://blog.cloudflare.com/1111-withdrawal-from-belgium/)
 
 *发布于 12月10日*
 
-### [英伟达补交延迟的 10-Q 报告，披露正接受 SEC、司法部与商务部调查。](https://www.ithome.com/1/039/614.htm)
-
-*发布于 12月10日*
-
-### [博通披露正与5家前沿大模型公司合作开发定制XPU，计划2027年起批量出货以降低对英伟达依赖。](https://www.ithome.com/1/039/586.htm)
+### [Cloudflare 披露 .NET Framework 与 IIS 高危漏洞，未认证攻击者可远程执行代码。](https://radar.cloudflare.com/zero-wire/dotnet-framework-aspnet-iis-rce)
 
 *发布于 12月9日*
 
-### [Cloudflare 披露 .NET Framework 与 ASP.NET/IIS 高危漏洞，未认证攻击者可远程执行代码。](https://radar.cloudflare.com/zero-wire/dotnet-framework-aspnet-iis-rce)
-
-*发布于 12月9日*
-
-### [HashiCorp 披露其 CI 系统遭未授权访问，HCP Terraform 受影响。](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844)
-
-*发布于 12月9日*
-
-### [Citadel Securities 与 Ramp 的新研究显示，支撑 AI 基础设施热潮的杰文斯悖论可能正在减弱。](https://techcrunch.com/2026/12/09/ais-jevons-paradox-may-be-losing-steam/)
-
-*发布于 12月9日*
-
-### [摩根大通成立 AI 市场实验室，研发可预测价格走势的基础模型。](https://www.ithome.com/1/039/601.htm)
+### [国产触觉灵巧操作模型实现全栈开源，登顶四大榜单，据称性能超越 GPT-6 Astra 与 Fable 5.2。](https://www.qbitai.com/2026/12/516393.html)
 
 *发布于 12月10日*
 
-### [博通预计本财季 AI 芯片收入达 260 亿美元，CEO 陈福阳称正快速抢占英伟达份额。](https://www.ithome.com/1/039/597.htm)
+### [美国众议员提出《安全 AI 法案》，拟对前沿 AI 模型建立联邦层面的监管框架。](https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf)
 
 *发布于 12月10日*
 
-### [Nscale 因英伟达信贷支持未落实，暂停为 Anthropic 建设西弗吉尼亚州数据中心。](https://www.ithome.com/1/039/593.htm)
+### [Nscale 暂停为 Anthropic 建设的数据中心，称受 NVIDIA 紧缩策略影响。](https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/)
+
+*发布于 12月10日*
+
+### [MiniMax 称找到比显存便宜 99% 的替代方案，可缓解 AI 推理内存压力。](https://www.ifanr.com/1700060?utm_source=rss&utm_medium=rss&utm_campaign)
+
+*发布于 12月10日*
+
+### [斯坦福联合出题的VLA机器人基准难倒众多模型，一家清华系公司拿下第一。](https://www.qbitai.com/2026/12/516244.html)
+
+*发布于 12月10日*
+
+### [华为面向海外发布 Pura X Max 折叠屏全球版，确认单卡和双卡版本均支持 5G 通信。](https://www.ithome.com/1/040/184.htm)
+
+*发布于 12月10日*
+
+### [Siri 联合创始人格鲁伯发起非营利组织，拟制定 AI 购物智能体开放协议，帮消费者比价议价。](https://www.ithome.com/1/040/189.htm)
+
+*发布于 12月10日*
+
+## 视频 {#video}
+
+### [一位 YouTube 创作者发布视频，演示如何从零开始自制一台喷气发动机。](https://www.youtube.com/watch?v=-ieJwYq4j-o)
 
 *发布于 12月10日*
