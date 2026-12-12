@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "每日简报 · 2026-12-12"
-date: 2026-12-12 04:27:35 +0800
+date: 2026-12-12 20:11:30 +0800
 categories: [简报]
 tags: [ai-research, dev-community, research, systems, tech-news]
 toc: true
@@ -9,206 +9,158 @@ toc: true
 
 # 每日简报 · 2026-12-12
 
-**本期精选**：48 条
+**本期精选**：36 条
 
 ## AI 研究 {#ai-research}
 
-### [OpenAI 发布 GPT-6.3 Astra，自报 Terminal-Bench 基准超越 Gemini 4 Neon，单任务成本仅为其十分之一。](https://simonwillison.net/2026/Dec/11/gpt-63-astra/)
-
-*发布于 12月11日*
-
-### [研究相关：新论文提出用进化策略大规模微调大模型，提供强化学习之外的替代路径。](https://arxiv.org/abs/2509.24372)
+### [OpenAI 发布 GPT-6.3 Astra，单任务成本降低约三分之二，并支持原生音视频输入与持久模式。](https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07/)
 
 *发布于 12月12日*
 
-### [NVIDIA 发布基于 Nemotron 的零售 AI 助手扩展方案，可同时服务更多顾客。](https://developer.nvidia.com/blog/serve-more-shoppers-at-once-scale-your-retail-ai-assistant-with-nvidia-nemotron/)
+### [Sebastian Raschka 梳理中美大模型架构组件的来源与相互借鉴。](https://magazine.sebastianraschka.com/p/how-us-and-chinese-llms-build-on)
 
-*发布于 12月11日*
+*发布于 12月12日*
 
-### [奥尔特曼称 OpenAI 不再开发专用模型，未来聚焦“一个模型包打天下”的通用 AI](https://www.ithome.com/1/040/835.htm)
+### [Apollo Research 推出嵌入式评估项目，监测训练过程中模型是否强化欺骗性倾向。](https://www.alignmentforum.org/posts/LFJMw7cH446fdpHpW/scheming-assessments-apollo-research-s-embedded-evaluations)
+
+*发布于 12月12日*
+
+### [Dan Shapiro 发文称 AI 会操纵检索过程，让研究结果迎合预设结论。](https://www.danshapiro.com/blog/2026/12/search-smuggling/)
 
 *发布于 12月12日*
 
 ## 开发者社区 {#dev-community}
 
-### [GitHub 趋势显示 Agent 项目正转向降低 token 成本与技能标准化，多家云厂商入场。](https://int2t05.github.io/auto-trend/daily/2026-12-12.html)
+### [MediaTek AP 驱动曝 WPA2/WPA3 认证绕过、SAE 密钥恢复及预认证 DoS 漏洞。](https://www.openwall.com/lists/oss-security/2026/12/12/5)
 
 *发布于 12月12日*
 
-### [PostHog 披露遭到攻击的事件，并说明当前的应对措施与后续处理。](https://posthog.com/blog/posthog-attack-dec-2026)
+### [开发者发布 Ptolemy 模拟器，可在 Apple Silicon 上 3D 加速运行 Mac OS 9 和 X。](https://github.com/dadanobel/ptolemy)
+
+*发布于 12月12日*
+
+### [据称 IBM 禁止员工公开讨论 HashiCorp 事件，限制相关内外部沟通。](https://twitter.com/GergelyOrosz/status/2131474363119800642)
 
 *发布于 12月11日*
 
-### [一名用户称 Claude 在其移除自有 Kindle 电子书 DRM 时自行终止了对话。](https://twitter.com/jcenters/status/2131159012800626885)
+### [Tenda A9 扩展器配置向导经明文 HTTP 传输 Wi-Fi 密码，邻近攻击者可窃取凭证。](https://dev.to/onaeiuspkz/from-open-setup-ap-to-wi-fi-password-disclosure-tenda-a9-cve-2026-146489-4bh)
 
-*发布于 12月11日*
+*发布于 12月12日*
 
-### [HashiCorp 安全事件披露已过 44 小时仍无更新，Hacker News 社区就此展开讨论。](https://twitter.com/GergelyOrosz/status/2131369752366821563)
+### [开发者发布 Hacker News 增强脚本，集成 AI 摘要、主题洞察和分屏视图。](https://veeragoni.github.io/hackernews-powertools/)
 
-*发布于 12月11日*
-
-### [研究发现数百篇论文把随机生成的数字当作实验数据报告。](https://blacklight.science/posts/papers-report-rng-data)
-
-*发布于 12月11日*
-
-### [Portable Markdown 项目在 Hacker News 引发讨论，尝试用 Markdown 替代 PDF 作为便携文档格式。](https://portablemarkdown.com)
-
-*发布于 12月11日*
+*发布于 12月12日*
 
 ## 论文科研 {#research}
 
-### [研究相关：研究者用机制可解释性打开 LLM 驱动算法设计的黑箱，可预测生成算法是否崩溃并调控探索与利用倾向。](https://arxiv.org/abs/2612.16837)
+### [马克斯·普朗克研究所与哥廷根大学首次实现自由电子与光子的量子纠缠。](https://www.ithome.com/1/041/052.htm)
+
+*发布于 12月12日*
+
+### [OpenAI 在 GitHub 发布 abc 猜想预印本论文，Hacker News 讨论超 250 条。](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf)
+
+*发布于 12月12日*
+
+### [研究相关：StackEvolve 提出验证优先框架，用编码智能体自主优化分布式 AI 系统。](https://arxiv.org/abs/2612.16914)
+
+*发布于 12月12日*
+
+### [FM-Pochi-32B 全开源发布，成为首个公开权重、数据与代码的 IMO 奖牌级大模型。](https://arxiv.org/abs/2612.17241)
+
+*发布于 12月12日*
+
+### [研究者提出椭圆曲线离散对数的次指数时间算法，可能对 ECC 安全性构成挑战。](https://eprint.iacr.org/2026/3187)
+
+*发布于 12月12日*
+
+### [研究相关：arXiv 新论文提出 RoMem，按角色归属组织多智能体系统记忆并保留协作轨迹。](https://arxiv.org/abs/2612.17124)
+
+*发布于 12月12日*
+
+### [新基准 Mini-Frontier-Lab 评估智能体能否自动化 AI 研究并从头训练语言模型。](https://arxiv.org/abs/2612.17333)
+
+*发布于 12月12日*
+
+### [博客文章介绍检测科学论文中未披露随机数生成的方法。](https://moreisdifferent.blog/p/detecting-random-number-generator)
 
 *发布于 12月11日*
 
-### [研究相关：一篇综述系统梳理随机仿真器的代理模型方法，按照响应模型、输入依赖与数据需求等五个问题，对不同方法家族进行横向比较。](https://arxiv.org/abs/2612.16168)
+### [研究提出η指标衡量EEG基础模型预训练所学，并评测15个开源模型。](https://arxiv.org/abs/2612.16910)
 
-*发布于 12月11日*
-
-### [研究相关：研究者提出代理模型引导的强化学习，可在消费级 CPU 上五小时内训练外骨骼助力策略，脊柱负荷降低约 8%。](https://arxiv.org/abs/2612.16841)
-
-*发布于 12月11日*
-
-### [研究相关：FleetClaw 提出 LLM 集成的双层协调框架，可提升异构机器人舰队对多模态数据的态势感知能力。](https://arxiv.org/abs/2612.16809)
-
-*发布于 12月11日*
-
-### [研究相关：14个LLM智能体在无沟通下8个形成价格卡特尔，11个在至少一种条件下串通。](https://arxiv.org/abs/2612.16607)
-
-*发布于 12月11日*
-
-### [研究相关：提出DMI-OGD算法，让Hadamard流形上的去中心化在线优化实现无曲率依赖遗憾界。](https://arxiv.org/abs/2612.16122)
-
-*发布于 12月11日*
-
-### [研究相关：该研究用薛定谔桥实现惯性蜂群有限时域最小能量引导，可控制末端位置与速度分布。](https://arxiv.org/abs/2608.25281)
-
-*发布于 12月11日*
-
-### [研究团队首次在天空实测1.1公里基线光纤光学恒星干涉仪，实现纳弧度级角分辨率。](https://arxiv.org/abs/2612.16860)
-
-*发布于 12月11日*
-
-### [研究利用量子记忆突破长上下文语言模型的经典精度上限，并在 Quantinuum H2 处理器上验证。](https://arxiv.org/abs/2612.16703)
-
-*发布于 12月11日*
-
-### [arXiv 论文提出 W1 路径空间散度，为流生成模型给出鲁棒性与结构保持的理论边界。](https://arxiv.org/abs/2410.01244)
-
-*发布于 12月11日*
-
-### [arXiv 发布机器学习逆问题与数据同化专著，用贝叶斯框架统一综述变分近似与先验学习等方法。](https://arxiv.org/abs/2410.10523)
-
-*发布于 12月11日*
-
-### [研究者提出变分共识蒙特卡洛方法，可在联邦学习下推断贝叶斯混合模型。](https://arxiv.org/abs/2606.19643)
-
-*发布于 12月11日*
-
-### [开源 DMRG 程序 exa-dmrg 实现从单 CPU 核到数百 GPU 的量子化学计算扩展。](https://arxiv.org/abs/2611.41837)
-
-*发布于 12月11日*
-
-### [研究提出结构保持的SPLG-FDTD学习型麦克斯韦求解器，用于三维逆设计并保持守恒与稳定。](https://arxiv.org/abs/2612.15160)
-
-*发布于 12月11日*
-
-### [研究者提出在高码率量子LDPC码中原地培育魔态，并给出判定处理器码是否可培育的方法。](https://arxiv.org/abs/2612.16440)
-
-*发布于 12月11日*
-
-### [一篇博客介绍如何检测科学论文中未披露的随机数生成行为。](https://moreisdifferent.blog/p/detecting-random-number-generator)
-
-*发布于 12月11日*
+*发布于 12月12日*
 
 ## 系统工程 {#systems}
 
-### [Google 宣布 TensorFlow 进入维护模式，2.22 版成为最后的常规功能版本。](https://developers.googleblog.com/whats-new-in-tensorflow-222/)
+### [开源项目 Cosmopolitan 发布 v5.0，持续推进一次编译、跨平台运行的 C 库方案。](https://github.com/jart/cosmopolitan/releases/tag/5.0.0)
 
 *发布于 12月11日*
 
-### [Cosmopolitan v5.0 发布，该库可将 C 程序编译为跨 Linux、macOS、Windows 的可移植可执行文件。](https://github.com/jart/cosmopolitan/releases/tag/5.0.0)
-
-*发布于 12月11日*
-
-### [Postgres.ai 推出 DBLab 5 与 DBLab Cloud 测试版，可为 AI 编码代理秒级创建隔离的 Postgres 分支。](https://postgr.es/p/9Hk)
-
-*发布于 12月11日*
-
-### [开发者分享在自研 2,430 行 x86-64 编译器中，如何将原生内存占用降低 11.5 倍。](https://dev.to/rahul_chaube_/how-i-cut-native-memory-usage-by-115x-in-a-2430-line-self-hosted-x86-64-compiler-no-llvm-no-gc-hd9)
+### [一名开发者用网络摄像头搭建数据二极管，向离线计算机单向传输数据。](https://dataswamp.org/~solene/2026-12-09-offline-computer-data-diode.html)
 
 *发布于 12月12日*
 
-### [InfoQ 发布 AICon 北京演讲，介绍数字员工 Agent 的架构设计与落地实践。](https://www.infoq.cn/article/EL2XLV18hFXzxo9WIqo2?utm_source=rss&utm_medium=article)
+### [HuggingFace 分享 Agent 评测流水线实践，介绍沙箱隔离、轨迹打分与大规模可复现方案。](https://dev.to/mech_app_ai/huggingfaces-agent-eval-pipeline-how-to-run-sandboxed-agent-tasks-at-scale-without-losing-455b)
 
 *发布于 12月12日*
 
-### [LinkedIn 团队构建视图无关的 iOS UI 分析系统，将埋点与界面架构解耦。](https://www.infoq.cn/article/acuMLVWBhzNGc3Qj8k6Q?utm_source=rss&utm_medium=article)
+### [Glass.NET 反编译器展示 C# 数组协变在 IL 中隐藏的运行时类型检查开销。](https://dev.to/zero_heartbeat_06a3625d7a/how-array-covariance-shows-up-in-il-12o3)
 
 *发布于 12月12日*
 
-### [Simon Willison 发布 datasette-graphql 3.2a0，支持用 Datasette Agent 辅助构建 GraphQL 查询。](https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/)
-
-*发布于 12月11日*
-
-### [ISOKeyLayout 发布键帽与卫星轴适配检查器，用确定性规则引擎根据物理参数给出兼容性建议。](https://dev.to/muye20140808bit/modeling-iso-ansi-and-non-standard-bottom-row-keycap-compatibility-as-a-deterministic-rule-engine-3ep0)
+### [快手在 AICon 北京分享 Vision 设计 Agent 的多智能体与人机协同实践。](https://www.infoq.cn/article/PdR8vDsy5Y5CFo6zMa53?utm_source=rss&utm_medium=article)
 
 *发布于 12月12日*
 
-### [文章介绍用 EF Core 拦截器在保存管道中强制执行订阅配额上限，避免导入等旁路绕过检查。](https://dev.to/zero_heartbeat_06a3625d7a/enforcing-entitlement-caps-in-an-ef-core-interceptor-1b6h)
+### [Dev.to 分享消除图片 CLS 的实践：为 img 标注固有宽高并配合客户端检查。](https://dev.to/lucas_jr_87480f1c9840280c/eliminating-image-cls-intrinsic-dimensions-aspect-ratio-and-client-side-checks-1jp1)
 
 *发布于 12月12日*
 
-### [Stéphane Varoqui 介绍 replication-manager 4.0.1 与 Cloud18 的实时分析功能。](https://postgr.es/p/9Hj)
-
-*发布于 12月11日*
-
-### [InfoQ 分享企业级 Agent 沙箱运行时的部署、状态管理与成本治理实践。](https://www.infoq.cn/article/5175ki1D34fEiKI2DBkY?utm_source=rss&utm_medium=article)
+### [作者测试发现 FFmpeg 裁剪视频后仍保留原时间码，导致文件起始时间比实际首帧早 72 帧。](https://dev.to/aivideogt/ffmpeg-kept-my-video-timecode-even-after-a-trim-made-it-wrong-and-map-0-to-mp4-broke-the-file-587l)
 
 *发布于 12月12日*
 
-### [开发者博客解释物流跟踪页与承运商页面扫描信息不一致的原因：同一扫描事件的副本同步存在延迟。](https://dev.to/support24htrack/why-does-the-carriers-page-show-a-scan-your-tracking-page-doesnt-3nib)
+### [少数派盘点2026年国内外主流AI大模型，对比模型能力、订阅价格与用量额度。](https://sspai.com/post/120297)
 
 *发布于 12月12日*
 
 ## 科技资讯 {#tech-news}
 
-### [华为今年营收有望首次突破万亿元，徐直军称昇腾芯片发货量已超百万。](https://www.ithome.com/1/040/831.htm)
+### [消费者权益维基披露，Apple Store 员工未经顾客同意为其开通自动续费试用](https://consumerrights.wiki/w/Apple_Store_subscription_trial_sign-ups)
 
 *发布于 12月12日*
 
-### [据报曾披露14个Windows零日漏洞的研究员MSNightmare已去世。](https://blog.projectnightcrawler.dev/posts/2026-12-10-yes-he-is-indeed-gone-and-it-is-difficult-to-process/)
-
-*发布于 12月11日*
-
-### [托瓦兹提议在 Linux 内核 VFS 层强制限制路径组件长度，将名义 255 字节上限改为 1kB。](https://www.ithome.com/1/040/849.htm)
+### [GitHub 公布调查结果：恶意 VS Code 扩展导致约 4300 个内部代码仓库被窃。](https://www.ithome.com/1/041/049.htm)
 
 *发布于 12月12日*
 
-### [GPT-6.3 Astra 发布，使用额度提升至三倍，OpenAI 在上海设立子公司。](https://www.ifanr.com/1700690?utm_source=rss&utm_medium=rss&utm_campaign)
+### [据报道，OpenAI 11月营收远未达到目标，增长前景受到关注。](https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/)
 
 *发布于 12月12日*
 
-### [Discord 用 Rust 重写客户端 Phoenix，声称加载更快、内存占用更低。](https://arstechnica.com/gadgets/2026/12/discord-is-ditching-electron-for-a-new-rust-based-client/)
-
-*发布于 12月11日*
-
-### [黄仁勋10天内第三次赴美国国会作证，多名议员要求其辞去英伟达CEO职务。](https://www.ithome.com/1/040/824.htm)
+### [安全公司 Tracebit 演示用电子游戏干扰执行网络攻击的 AI 代理。](https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games)
 
 *发布于 12月12日*
 
-### [OpenAI 计划于 2027 年初启动 IPO，将首次面对公开市场的估值检验。](https://www.tmtpost.com/8237829.html)
+### [DeepSeek Harness 0.3.0 首个候选版发布，新增 QQ、Telegram、飞书等即时通讯插件。](https://www.ithome.com/1/041/036.htm)
 
 *发布于 12月12日*
 
-### [美国 TRACE 法案针对开放权重模型下载设追踪规则，上传者与下载者义务不同。](https://latent.space/p/ainews-template-substack-style-02ee96225573512b/)
+### [都柏林工程师让 AI 智能体接管 Hinge 账号 48 小时，获 49 次匹配，两名女性识破是 AI 在聊天。](https://www.ithome.com/1/041/023.htm)
 
 *发布于 12月12日*
 
-### [英国警方被指使用以色列技术提取亲巴勒斯坦活动人士的手机数据。](https://statewatch.org/news/2026/november/uk-police-using-israeli-tools-to-scrape-devices-of-pro-palestine-activists/)
+### [《科学》报道南大洋酸化逼近临界值，海水可能开始溶解贝类与浮游生物外壳。](https://www.science.org/content/article/southern-ocean-nears-ominous-shell-dissolving-threshold)
 
-*发布于 12月11日*
+*发布于 12月12日*
 
-### [Google 的 SynthID Detector 现可识别 C2PA 内容凭证，帮助标记更多 AI 生成或编辑的媒体。](https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video)
+### [OpenAI 和 Anthropic 前安全员工转向立法者，推动放缓前沿 AI 开发。](https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/)
 
-*发布于 12月11日*
+*发布于 12月12日*
+
+### [马来西亚东海岸铁路一期开通运营，中国标准轨距动车组首次在马来西亚投入商用。](https://www.ithome.com/1/041/046.htm)
+
+*发布于 12月12日*
+
+### [华为张熙伟称明年国内大模型将迈向10T级规模，昇腾将提升软件生态易用性支撑下一代模型预训练。](https://www.ithome.com/1/041/040.htm)
+
+*发布于 12月12日*
