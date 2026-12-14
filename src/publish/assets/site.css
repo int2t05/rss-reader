@@ -65,7 +65,7 @@ a:hover {
 }
 
 .header-inner {
-  max-width: 1240px;
+  max-width: min(1680px, 96vw);
   margin: 0 auto;
   padding: 0 var(--space-6);
   height: 56px;
@@ -138,12 +138,12 @@ a:hover {
 
 /* ── 三栏阅读布局（左目录 / 中正文 / 右归档） ── */
 .page-shell {
-  max-width: 1240px;
+  max-width: min(1680px, 96vw);
   margin: 0 auto;
   padding: var(--space-8) var(--space-6) var(--space-16);
   display: grid;
-  grid-template-columns: 196px minmax(0, 1fr) 188px;
-  gap: var(--space-8);
+  grid-template-columns: var(--rail-left, 184px) minmax(0, 1fr) var(--rail-right, 184px);
+  gap: 24px;
   align-items: start;
 }
 
@@ -157,7 +157,45 @@ a:hover {
   top: 84px;
   max-height: calc(100vh - 108px);
   overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
+
+.rail-resizer {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 10px;
+  cursor: col-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.sidebar:not(.sidebar--archive) .rail-resizer { right: 0; }
+.sidebar--archive .rail-resizer { left: 0; }
+.rail-resizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--border-default);
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.sidebar:hover .rail-resizer::after,
+.rail-resizer:hover::after,
+.rail-resizer.is-resizing::after {
+  opacity: 1;
+  background: var(--brand);
+}
+body.is-resizing-rail { cursor: col-resize; user-select: none; }
+@media (max-width: 1080px) { .rail-resizer { display: none; } }
 
 .sidebar-label {
   font-size: var(--text-xs);
@@ -459,7 +497,7 @@ a:hover {
 
 .brief-main {
   min-width: 0;
-  max-width: 68ch;
+  max-width: none;
   flex: 1;
 }
 
@@ -658,7 +696,7 @@ a:hover {
 }
 
 .site-footer {
-  max-width: 1240px;
+  max-width: min(1680px, 96vw);
   margin: 0 auto;
   padding: var(--space-6);
   border-top: var(--border-1) solid var(--border-subtle);

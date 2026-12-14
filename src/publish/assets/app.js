@@ -173,4 +173,47 @@
   }
 
   refreshView();
+
+  /* 左右侧栏拖拽拉升宽度（双击恢复默认） */
+  const setupRailResize = (railEl, cssVar, storageKey, defaultWidth, isLeft) => {
+    if (!railEl) return;
+    const rootEl = document.documentElement;
+    try {
+      const saved = Number(localStorage.getItem(storageKey) || '');
+      if (saved >= 140 && saved <= 380) rootEl.style.setProperty(cssVar, `${saved}px`);
+    } catch { /* ignore */ }
+    const handle = document.createElement('div');
+    handle.className = 'rail-resizer';
+    handle.title = '拖动调整侧栏宽度（双击恢复默认）';
+    railEl.appendChild(handle);
+    handle.addEventListener('dblclick', () => {
+      rootEl.style.setProperty(cssVar, `${defaultWidth}px`);
+      try { localStorage.setItem(storageKey, String(defaultWidth)); } catch { /* ignore */ }
+    });
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const startX = e.clientX;
+      const startW = railEl.getBoundingClientRect().width;
+      handle.classList.add('is-resizing');
+      document.body.classList.add('is-resizing-rail');
+      const onMove = (ev) => {
+        const delta = isLeft ? (ev.clientX - startX) : (startX - ev.clientX);
+        const next = Math.round(Math.min(380, Math.max(140, startW + delta)));
+        rootEl.style.setProperty(cssVar, `${next}px`);
+      };
+      const onUp = () => {
+        handle.classList.remove('is-resizing');
+        document.body.classList.remove('is-resizing-rail');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        const current = Math.round(railEl.getBoundingClientRect().width);
+        try { localStorage.setItem(storageKey, String(current)); } catch { /* ignore */ }
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  };
+  setupRailResize(document.querySelector('.sidebar:not(.sidebar--archive)'), '--rail-left', 'rr-rail-left', 184, true);
+  setupRailResize(document.querySelector('.sidebar--archive'), '--rail-right', 'rr-rail-right', 184, false);
 })();
