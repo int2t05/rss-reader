@@ -14,45 +14,20 @@ def store(tmp_path: Path) -> SummaryStore:
 
 
 def test_save_summary_creates_file(store: SummaryStore):
-    """save 写入 Markdown 到 data/summaries/YYYY-MM-DD.md。"""
+    """save 写入 Markdown 到 data/summaries/YYYY-MM-DD.md 并返回路径。"""
     date = datetime(2026, 9, 17, tzinfo=UTC)
-    store.save(content="# 简报\n\n内容", date=date)
-    file_path = store.summaries_dir / "2026-09-17.md"
-    assert file_path.exists()
-    assert "# 简报" in file_path.read_text(encoding="utf-8")
-
-
-def test_load_summary_returns_content(store: SummaryStore):
-    """load 返回已保存的 Markdown 内容。"""
-    date = datetime(2026, 9, 17, tzinfo=UTC)
-    store.save(content="# 简报内容", date=date)
-    loaded = store.load(date)
-    assert loaded is not None
-    assert "# 简报内容" in loaded
-
-
-def test_load_summary_returns_none_if_not_exists(store: SummaryStore):
-    """未保存的日期返回 None。"""
-    date = datetime(2026, 9, 17, tzinfo=UTC)
-    assert store.load(date) is None
-
-
-def test_summary_path_returns_path(store: SummaryStore):
-    """summary_path 返回 YYYY-MM-DD.md 的完整路径。"""
-    date = datetime(2026, 9, 17, tzinfo=UTC)
-    path = store.summary_path(date)
-    assert path.name == "2026-09-17.md"
-    assert str(store.summaries_dir) in str(path)
+    path = store.save(content="# 简报\n\n内容", date=date)
+    assert path == store.summaries_dir / "2026-09-17.md"
+    assert "# 简报" in path.read_text(encoding="utf-8")
 
 
 def test_save_overwrites_existing(store: SummaryStore):
     """重复保存同一日期:覆盖旧内容。"""
     date = datetime(2026, 9, 17, tzinfo=UTC)
     store.save(content="旧内容", date=date)
-    store.save(content="新内容", date=date)
-    loaded = store.load(date)
-    assert "新内容" in loaded
-    assert "旧内容" not in loaded
+    path = store.save(content="新内容", date=date)
+    content = path.read_text(encoding="utf-8")
+    assert content == "新内容"
 
 
 def test_store_creates_dir_if_not_exists(tmp_path: Path):
@@ -64,16 +39,3 @@ def test_store_creates_dir_if_not_exists(tmp_path: Path):
     store.save(content="内容", date=date)
     assert summaries_dir.exists()
     assert (summaries_dir / "2026-09-17.md").exists()
-
-
-def test_list_summaries(store: SummaryStore):
-    """list_summaries 返回已保存日期列表(按日期降序)。"""
-    store.save(content="day1", date=datetime(2026, 9, 17, tzinfo=UTC))
-    store.save(content="day2", date=datetime(2026, 9, 18, tzinfo=UTC))
-    store.save(content="day3", date=datetime(2026, 9, 16, tzinfo=UTC))
-    dates = store.list_summaries()
-    assert len(dates) == 3
-    # 按日期降序
-    assert dates[0].day == 18
-    assert dates[1].day == 17
-    assert dates[2].day == 16

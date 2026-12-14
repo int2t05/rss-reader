@@ -1,7 +1,7 @@
 name: Daily Briefing
 
 # 每日 UTC 00:17 消费 RSS 消息队列,产出中文简报并提交到 docs/_posts/。
-# 推送后由 pages-deploy.yml 的 workflow_run 监听重建 Chirpy 站点。
+# 推送后由 pages-deploy.yml 的 workflow_run 监听重建纯静态站点。
 # 亦可手动触发。
 on:
   schedule:

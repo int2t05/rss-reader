@@ -6,39 +6,34 @@ import os
 
 import pytest
 
-from src.ai.client import AIClient, AIClientConfig
+from src.ai.client import AIClient
+from src.models import AIConfig
 
 
-def _get_test_config() -> AIClientConfig:
-    """从 .env 读取测试凭证,构造 AIClientConfig。"""
+def _get_test_config() -> AIConfig:
+    """从 .env 读取测试凭证,构造 AIConfig。"""
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         pytest.skip("OPENAI_API_KEY not set in .env — skipping real LLM call (not mocked)")
-    return AIClientConfig(
-        provider="anthropic",
+    return AIConfig(
         model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
         api_key_env="OPENAI_API_KEY",
         base_url=os.environ.get("OPENAI_BASE_URL"),
     )
 
 
-def test_client_config_defaults():
-    """AIClientConfig 默认值:analysis_concurrency=5。"""
-    cfg = AIClientConfig(
-        provider="anthropic",
-        model="gpt-4o-mini",
-        api_key_env="OPENAI_API_KEY",
-    )
-    assert cfg.provider == "anthropic"
+def test_ai_config_defaults():
+    """AIConfig 默认值:model=gpt-4o-mini、analysis_concurrency=5、base_url=None。"""
+    cfg = AIConfig()
     assert cfg.model == "gpt-4o-mini"
+    assert cfg.api_key_env == "OPENAI_API_KEY"
     assert cfg.analysis_concurrency == 5
     assert cfg.base_url is None
 
 
-def test_client_config_with_base_url():
-    """自定义 base_url 支持 OpenAI 兼容 provider(DeepSeek/Gemini/Ollama 等)。"""
-    cfg = AIClientConfig(
-        provider="deepseek",
+def test_ai_config_with_base_url():
+    """自定义 base_url 支持 OpenAI 兼容网关(DeepSeek/Gemini/Ollama 等)。"""
+    cfg = AIConfig(
         model="deepseek-chat",
         api_key_env="DEEPSEEK_API_KEY",
         base_url="https://api.deepseek.com/v1",
@@ -49,17 +44,23 @@ def test_client_config_with_base_url():
 def test_client_init_reads_api_key_from_env(monkeypatch: pytest.MonkeyPatch):
     """AIClient 从 api_key_env 指定的环境变量读取 key。"""
     monkeypatch.setenv("TEST_API_KEY", "sk-test-123")
-    cfg = AIClientConfig(provider="anthropic", model="gpt-4o-mini", api_key_env="TEST_API_KEY")
-    client = AIClient(cfg)
+    client = AIClient(AIConfig(model="gpt-4o-mini", api_key_env="TEST_API_KEY"))
     assert client.api_key == "sk-test-123"
 
 
 def test_client_init_missing_key_raises(monkeypatch: pytest.MonkeyPatch):
     """环境变量未设置时,构造 AIClient 抛 ValueError。"""
     monkeypatch.delenv("MISSING_KEY", raising=False)
-    cfg = AIClientConfig(provider="anthropic", model="gpt-4o-mini", api_key_env="MISSING_KEY")
     with pytest.raises(ValueError, match="MISSING_KEY"):
-        AIClient(cfg)
+        AIClient(AIConfig(model="gpt-4o-mini", api_key_env="MISSING_KEY"))
+
+
+def test_normalize_base_url_strips_v1_suffix():
+    """base_url 末尾的 /v1 被去掉:SDK 自行拼 /v1/messages。"""
+    from src.ai.client import _normalize_base_url
+
+    assert _normalize_base_url("https://gw.example.com/v1/") == "https://gw.example.com"
+    assert _normalize_base_url("https://gw.example.com") == "https://gw.example.com"
 
 
 @pytest.mark.llm

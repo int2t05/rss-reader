@@ -1,8 +1,8 @@
 """跨源 URL 去重 + 分类分组测试:纯逻辑,无网络无 LLM。"""
 from datetime import UTC, datetime
 
-from src.models import ContentAnalysis, ContentItem, ItemProcessing, SourceType
-from src.processing.dedup import dedup_by_url, group_by_category
+from src.models import ContentAnalysis, ContentItem, ItemProcessing
+from src.processing.dedup import dedup_by_url, group_by_category, item_score
 
 
 def _make_item(
@@ -15,7 +15,6 @@ def _make_item(
     """构造带 analysis 的测试 ContentItem。"""
     return ContentItem(
         id=item_id,
-        source_type=SourceType.RSS,
         title=title,
         url=url,
         content="内容",
@@ -90,11 +89,10 @@ def test_dedup_by_url_keeps_highest_score():
     assert result[0].processing.analysis.score == 9.5
 
 
-def test_dedup_by_url_no_analysis_kept():
+def test_item_score_without_analysis_is_zero():
     """无 analysis 的条目 score 视作 0,但 URL 不同时仍保留。"""
     item_no_analysis = ContentItem(
         id="x",
-        source_type=SourceType.RSS,
         title="无分析",
         url="https://example.com/unique",
         content="",
@@ -102,37 +100,24 @@ def test_dedup_by_url_no_analysis_kept():
         published_at=datetime(2026, 9, 17, tzinfo=UTC),
         processing=None,
     )
+    assert item_score(item_no_analysis) == 0.0
     items = [item_no_analysis, _make_item("y", "https://example.com/other", score=7.0)]
     result = dedup_by_url(items)
     assert len(result) == 2
 
 
-def test_group_by_category_groups_by_analysis_path():
-    """按 analysis.category_path 分组。"""
+def test_group_by_category_groups_by_parent():
+    """按顶层分类分组:同一父分类下不同子类归在一起。"""
     items = [
         _make_item("a", "https://x.com/1", category_path="ai-research/ai-papers"),
         _make_item("b", "https://x.com/2", category_path="ai-research/ai-vendor"),
         _make_item("c", "https://x.com/3", category_path="systems/eng-blog"),
+        _make_item("d", "https://x.com/4", category_path="systems"),
     ]
     grouped = group_by_category(items)
-    assert "ai-research/ai-papers" in grouped
-    assert "ai-research/ai-vendor" in grouped
-    assert "systems/eng-blog" in grouped
-    assert len(grouped["ai-research/ai-papers"]) == 1
-
-
-def test_group_by_category_by_parent_prefix():
-    """按父分类前缀分组(group_by_parent=True 时)。"""
-    items = [
-        _make_item("a", "https://x.com/1", category_path="ai-research/ai-papers"),
-        _make_item("b", "https://x.com/2", category_path="ai-research/ai-vendor"),
-        _make_item("c", "https://x.com/3", category_path="systems/eng-blog"),
-    ]
-    grouped = group_by_category(items, by_parent=True)
-    assert "ai-research" in grouped
-    assert "systems" in grouped
+    assert set(grouped) == {"ai-research", "systems"}
     assert len(grouped["ai-research"]) == 2
-    assert len(grouped["systems"]) == 1
+    assert len(grouped["systems"]) == 2
 
 
 def test_group_by_category_empty():
@@ -144,7 +129,6 @@ def test_group_by_category_no_analysis_skipped():
     """无 analysis 的条目被跳过(无分类路径)。"""
     item_no_analysis = ContentItem(
         id="x",
-        source_type=SourceType.RSS,
         title="无分析",
         url="https://example.com/unique",
         content="",
@@ -154,5 +138,5 @@ def test_group_by_category_no_analysis_skipped():
     )
     items = [item_no_analysis, _make_item("y", "https://x.com/2", category_path="ai-research/ai-papers")]
     grouped = group_by_category(items)
-    assert "ai-research/ai-papers" in grouped
-    assert len(grouped["ai-research/ai-papers"]) == 1
+    assert set(grouped) == {"ai-research"}
+    assert len(grouped["ai-research"]) == 1

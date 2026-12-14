@@ -1,4 +1,4 @@
-"""ContentClassifier:Tier1 分类+打分,单次 LLM 调用(减半调用量),并发控制(Semaphore)+ JSON 修复重试(temperature=0)。"""
+"""ContentClassifier:Tier1 分类+打分+摘要,单次 LLM 调用,并发控制(Semaphore)+ JSON 修复重试。"""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from src.ai.prompting.classification import (
     analysis_user_prompt,
 )
 from src.ai.utils import parse_json_response
-from src.models import ContentAnalysis, ContentItem
+from src.models import ContentAnalysis, ContentItem, ItemProcessing
 from src.processing.categories import CategoryRegistry
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ class ContentClassifier:
         """单次 LLM 调用分类+打分,失败时一次修复重试(temperature=0)。
 
         now 为时效打分的时间基准(回填模式传回填日期),默认当前 UTC 时间。
-        最终失败时写入默认 analysis(score=0.0),不抛异常。
+        最终失败时写入 failed 占位 analysis(score=0.0),不抛异常。
         注意:classify_and_score 自身不捕获 LLM 异常,仅在 classify_batch 中被 try/except 包裹;
         直接调用时需自行处理网络/API 异常。
         """
@@ -63,7 +63,7 @@ class ContentClassifier:
         user_prompt = analysis_user_prompt(
             title=item.title,
             content=item.content,
-            feed_name=item.metadata.get("feed_name", "Unknown"),
+            feed_name=item.source_label,
             category_hint=item.category,
             published_at=item.published_at,
             now=now,
@@ -88,19 +88,21 @@ class ContentClassifier:
 
         if result is None:
             logger.warning("Could not parse analysis for %s after retry, using defaults", item.id)
-            result = ContentAnalysis(
-                category_path=item.category or "unknown",
-                score=0.0,
-                summary=item.title,
-                tags=[],
-                reason="Analysis response parse failed",
-            )
+            result = self._failed_analysis(item)
 
         if item.processing is None:
-            from src.models import ItemProcessing
-
             item.processing = ItemProcessing()
         item.processing.analysis = result
+
+    def _failed_analysis(self, item: ContentItem) -> ContentAnalysis:
+        """Tier1 失败时的占位分析:分数 0、标记 failed,编排层不推进其消费位点。"""
+        return ContentAnalysis(
+            category_path=item.category or "unknown",
+            score=0.0,
+            summary=item.title,
+            tags=[],
+            failed=True,
+        )
 
     def _parse_analysis(self, response: str) -> ContentAnalysis | None:
         """从 LLM 响应解析 ContentAnalysis,失败返回 None。"""
@@ -117,14 +119,13 @@ class ContentClassifier:
                 score=float(score),
                 summary=str(parsed.get("summary", "")),
                 tags=list(parsed.get("tags", [])),
-                reason=parsed.get("reason"),
             )
         except (TypeError, ValueError) as e:
             logger.warning("Analysis parse error: %s", e)
             return None
 
     async def classify_batch(self, items: list[ContentItem], now: datetime | None = None) -> list[ContentItem]:
-        """并发分类批量 item,并发度由 AIClientConfig.analysis_concurrency 控制。
+        """并发分类批量 item,并发度由 AIConfig.analysis_concurrency 控制。
 
         now 为时效打分的时间基准,默认当前 UTC 时间。
         单条失败不影响其他条目,失败条目写入默认 analysis。
@@ -139,16 +140,8 @@ class ContentClassifier:
                 except Exception as e:
                     logger.error("Error classifying item %s: %s", item.id, e)
                     if item.processing is None:
-                        from src.models import ItemProcessing
-
                         item.processing = ItemProcessing()
-                    item.processing.analysis = ContentAnalysis(
-                        category_path=item.category or "unknown",
-                        score=0.0,
-                        summary=item.title,
-                        tags=[],
-                        reason=f"Classification failed: {e}",
-                    )
+                    item.processing.analysis = self._failed_analysis(item)
             progress.advance(progress_task)
             return item
 

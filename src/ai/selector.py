@@ -1,17 +1,18 @@
-"""ContentSelector:Tier2 选取器,纯程序逻辑(URL 去重 + 时效硬截止 + 阈值过滤 + 配额平衡)+ 可选主题去重。
+"""ContentSelector:Tier2 选取器,纯程序逻辑(URL 去重 + 时效硬截止 + 阈值过滤 + 阅读预算)+ 可选主题去重。
 
-五步流程:
+流程:
 1. 跨源 URL 去重(规范化 URL 合并,保留高分)
 2. 时效硬截止(超过 max_age_days 的陈旧条目直接丢弃)
 3. 分类感知阈值过滤(每分类独立 threshold)
 4. 主题去重(可选,按父分类分组,LLM 判断同事件)
-5. 分类配额平衡(每分类 digest_limit,按分数降序截取)
+5. 阅读预算:单一来源上限 → 分类配额 → 每日总量(按分类内名次轮转裁剪)
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+from collections import Counter
 from datetime import UTC, datetime
 
 from src.ai.client import AIClient
@@ -22,7 +23,7 @@ from src.ai.prompting.deduplication import (
 from src.ai.utils import parse_json_array_response
 from src.models import ContentItem
 from src.processing.categories import CategoryRegistry
-from src.processing.dedup import dedup_by_url, group_by_category
+from src.processing.dedup import dedup_by_url, group_by_category, item_score
 
 logger = logging.getLogger(__name__)
 
@@ -30,31 +31,53 @@ logger = logging.getLogger(__name__)
 _TOPIC_DEDUP_CHUNK = 30
 
 
-def _item_brief(it: ContentItem) -> str:
+def _item_brief(item: ContentItem) -> str:
     """条目单行摘要:标题 + 摘要前 60 字(无分析时为空),供去重 prompt 使用。"""
-    analysis = it.processing.analysis if it.processing else None
-    return f"{it.title} {(analysis.summary if analysis else '')[:60]}"
+    analysis = item.processing.analysis if item.processing else None
+    return f"{item.title} {(analysis.summary if analysis else '')[:60]}"
+
+
+def pick_must_read(items: list[ContentItem], count: int) -> list[ContentItem]:
+    """挑今日必读:按分数降序,每个来源至多一条。"""
+    picked: list[ContentItem] = []
+    seen: set[str] = set()
+    for item in sorted(items, key=item_score, reverse=True):
+        if len(picked) == count:
+            break
+        if item.source in seen:
+            continue
+        seen.add(item.source)
+        picked.append(item)
+    return picked
 
 
 class ContentSelector:
-    """Tier2 选取器:URL 去重 → 时效硬截止 → 阈值过滤 → 主题去重 → 配额平衡。
+    """Tier2 选取器:URL 去重 → 时效硬截止 → 阈值过滤 → 主题去重 → 阅读预算。
 
     示例:
-        selector = ContentSelector(registry, client=ai_client)
+        selector = ContentSelector(registry, client=ai_client, daily_limit=20, max_per_source=2)
         selected = await selector.select(items)
-        # selected 为 30-50 条精选条目,按分类分组、分数降序
+        # selected 不超过 daily_limit 条,按分数降序
     """
 
     def __init__(
         self,
         categories: CategoryRegistry,
         client: AIClient | None = None,
+        *,
         max_age_days: int = 7,
+        daily_limit: int = 20,
+        max_per_source: int = 2,
     ):
-        """指定分类注册表与 AI 客户端(主题去重时必需,纯逻辑步骤可传 None);max_age_days 为时效硬截止天数。"""
+        """指定分类注册表与 AI 客户端(主题去重时必需,纯逻辑步骤可传 None)。
+
+        max_age_days 为时效硬截止天数;daily_limit 为每日总量;max_per_source 为单一来源上限。
+        """
         self.categories = categories
         self.client = client
         self.max_age_days = max_age_days
+        self.daily_limit = daily_limit
+        self.max_per_source = max_per_source
 
     async def select(
         self,
@@ -62,7 +85,7 @@ class ContentSelector:
         use_llm_dedup: bool = True,
         now: datetime | None = None,
     ) -> list[ContentItem]:
-        """五步选取流程:URL 去重 → 时效硬截止 → 阈值过滤 → 主题去重(可选)→ 配额平衡。
+        """选取流程:URL 去重 → 时效硬截止 → 阈值过滤 → 主题去重(可选)→ 阅读预算。
 
         now 为时效基准(回填模式传回填日期),默认当前 UTC 时间。
         use_llm_dedup=False 时跳过 LLM 主题去重,仅纯程序逻辑(用于测试/低成本场景)。
@@ -90,9 +113,9 @@ class ContentSelector:
             items = await self._topic_dedup(items)
             logger.info("Tier2 主题去重:%d → %d", before, len(items))
 
-        # 5. 分类配额平衡
+        # 5. 阅读预算
         items = self._apply_quota(items)
-        logger.info("Tier2 配额平衡后:%d 条", len(items))
+        logger.info("Tier2 阅读预算后:%d 条(上限 %d)", len(items), self.daily_limit)
         return items
 
     def _filter_by_age(self, items: list[ContentItem], now: datetime) -> list[ContentItem]:
@@ -123,7 +146,7 @@ class ContentSelector:
         大组(如 arXiv 200+ 条)按 _TOPIC_DEDUP_CHUNK 分批,每批一次 LLM 调用,
         prompt 大小有界,批次间 asyncio.gather 并发,避免单次巨大 prompt 拖死。
         """
-        grouped = group_by_category(items, by_parent=True)
+        grouped = group_by_category(items)
         # 单元素组直通,多元素组按 chunk 切批
         result: list[ContentItem] = []
         batches: list[tuple[str, list[ContentItem]]] = []
@@ -142,13 +165,8 @@ class ContentSelector:
         # 每簇保留分数最高
         for clusters in clusters_list:
             for cluster in clusters:
-                if not cluster:
-                    continue
-                best = max(
-                    cluster,
-                    key=lambda x: x.processing.analysis.score if x.processing and x.processing.analysis else 0.0,
-                )
-                result.append(best)
+                if cluster:
+                    result.append(max(cluster, key=item_score))
 
         return result
 
@@ -156,10 +174,7 @@ class ContentSelector:
         self, parent_cat: str, items: list[ContentItem]
     ) -> list[list[ContentItem]]:
         """让 LLM 判断同组内哪些条目是同一事件,返回聚类。"""
-        items_summary = "\n".join(
-            f"{i + 1}. [ID: {it.id}] {_item_brief(it)}"
-            for i, it in enumerate(items)
-        )
+        items_summary = "\n".join(f"{i + 1}. [ID: {it.id}] {_item_brief(it)}" for i, it in enumerate(items))
 
         system_prompt = topic_dedup_system_prompt()
         user_prompt = topic_dedup_user_prompt(category=parent_cat, items_summary=items_summary)
@@ -196,21 +211,35 @@ class ContentSelector:
         return clusters
 
     def _apply_quota(self, items: list[ContentItem]) -> list[ContentItem]:
-        """分类配额平衡:每分类按分数降序截取 digest_limit。"""
+        """阅读预算:单一来源上限 → 分类配额 → 每日总量,最终按分数降序。
+
+        每日总量按分类内名次轮转裁剪(各分类第 1 名先入选,再第 2 名…),
+        保证每个分类的头条不被其他分类的次要条目挤掉。
+        """
         grouped = group_by_category(items)
-        result: list[ContentItem] = []
-        for cat_path, cat_items in grouped.items():
-            cat = self.categories.get_by_path(cat_path)
-            limit = cat.digest_limit if cat else 5
-            # 按分数降序
-            cat_items.sort(
-                key=lambda x: x.processing.analysis.score if x.processing and x.processing.analysis else 0.0,
-                reverse=True,
-            )
-            result.extend(cat_items[:limit])
-        # 最终按分数降序
-        result.sort(
-            key=lambda x: x.processing.analysis.score if x.processing and x.processing.analysis else 0.0,
-            reverse=True,
-        )
-        return result
+        ranked: dict[str, list[ContentItem]] = {}
+        for cat in self.categories.all():  # 配置顺序即轮转顺序
+            kept = self._take_within_category(grouped.get(cat.name, []), cat.digest_limit)
+            if kept:
+                ranked[cat.name] = kept
+
+        selected: list[ContentItem] = []
+        for rank in range(max((len(v) for v in ranked.values()), default=0)):
+            for cat_items in ranked.values():
+                if rank < len(cat_items) and len(selected) < self.daily_limit:
+                    selected.append(cat_items[rank])
+        selected.sort(key=item_score, reverse=True)
+        return selected
+
+    def _take_within_category(self, items: list[ContentItem], limit: int) -> list[ContentItem]:
+        """分类内按分数降序取前 limit 条,同一来源最多 max_per_source 条。"""
+        kept: list[ContentItem] = []
+        per_source: Counter[str] = Counter()
+        for item in sorted(items, key=item_score, reverse=True):
+            if len(kept) == limit:
+                break
+            if per_source[item.source] >= self.max_per_source:
+                continue
+            per_source[item.source] += 1
+            kept.append(item)
+        return kept

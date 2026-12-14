@@ -1,7 +1,0 @@
-{
-  "enabled": true,
-  "display_name": "论文科研",
-  "threshold": 7.0,
-  "digest_limit": 5,
-  "children": ["arxiv-cs", "arxiv-stat", "arxiv-other", "papers-other"]
-}

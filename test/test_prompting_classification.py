@@ -59,6 +59,27 @@ def test_system_prompt_specifies_score_range(category_tree_json: str):
     assert "0" in prompt and "10" in prompt
 
 
+def test_system_prompt_penalizes_low_information_posts(category_tree_json: str):
+    """无信息量的短帖(表情、寒暄、玩梗)给低分,避免噪声进入简报。"""
+    prompt = analysis_system_prompt(category_tree_json)
+    assert "短帖" in prompt
+    assert "0-3 分" in prompt
+
+
+def test_system_prompt_guides_x_posts(category_tree_json: str):
+    """X 帖子按「谁发了什么」写,个人观点用引述,不写成事实。"""
+    prompt = analysis_system_prompt(category_tree_json)
+    assert "X 帖子" in prompt
+    assert "引述" in prompt
+
+
+def test_system_prompt_keeps_term_and_plain_text_rules(category_tree_json: str):
+    """术语准确与纯文本输出两条规则保留在 prompt 里。"""
+    prompt = analysis_system_prompt(category_tree_json)
+    assert "事件名称用准确术语" in prompt
+    assert "保持纯文本" in prompt
+
+
 def test_system_prompt_includes_category_hint_rule(category_tree_json: str):
     """system prompt 说明源 category hint 可 override 规则。"""
     prompt = analysis_system_prompt(category_tree_json)

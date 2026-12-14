@@ -1,4 +1,7 @@
-"""配置加载:JSON 主配置 + YAML 源配置 + categories/<cat>/category.json,支持 ${VAR} 展开。"""
+"""配置加载:JSON 主配置 + YAML 源配置,支持 ${VAR} 展开。
+
+分类树只在 data/config.json 的 categories 段维护一份,不再有 categories/ 目录覆盖。
+"""
 
 from __future__ import annotations
 
@@ -8,48 +11,10 @@ from pathlib import Path
 
 import yaml
 
-from src.models import CategoryConfig, RSSSourceConfig
-from src.processing.categories import parse_category_config
+from src.models import AIConfig, Config, DigestConfig, FreshnessConfig, OutputsConfig, QueueConfig, RSSSourceConfig
 from src.utils.env import expand_env
 
 logger = logging.getLogger(__name__)
-
-
-class Config:
-    """运行时配置聚合:AI 设置、分类树、源列表、输出渠道、时效设置。"""
-
-    def __init__(
-        self,
-        ai: dict,
-        categories: dict,
-        category_configs: list[CategoryConfig],
-        sources: list[RSSSourceConfig],
-        outputs: dict,
-        rsshub_base_url: str | None,
-        data_dir: Path,
-        freshness: dict | None = None,
-    ):
-        self.ai = ai
-        self.categories = categories  # config.json 原始 dict
-        self.category_configs = category_configs  # 仅启用分类
-        self.sources = sources  # 仅启用源
-        self.outputs = outputs
-        self.rsshub_base_url = rsshub_base_url
-        self.data_dir = data_dir
-        self.freshness = freshness or {}  # 时效设置:max_age_days 等
-
-
-def _load_category_configs(categories_root: Path, raw_categories: dict) -> list[CategoryConfig]:
-    """遍历 categories/<cat>/category.json,合并 raw 覆盖,过滤 enabled=False。
-
-    委托 parse_category_config,与 CategoryRegistry 共享解析逻辑。
-    """
-    configs: list[CategoryConfig] = []
-    for name, raw in raw_categories.items():
-        cfg = parse_category_config(categories_root, name, raw)
-        if cfg is not None:
-            configs.append(cfg)
-    return configs
 
 
 def _load_feeds(feeds_root: Path) -> list[RSSSourceConfig]:
@@ -70,8 +35,6 @@ def _load_feeds(feeds_root: Path) -> list[RSSSourceConfig]:
                         name=entry["name"],
                         url=expand_env(entry["url"]),
                         category=entry["category"],
-                        enabled=True,
-                        content_extractor=entry.get("content_extractor"),
                     )
                 )
             except (KeyError, TypeError) as e:
@@ -81,7 +44,7 @@ def _load_feeds(feeds_root: Path) -> list[RSSSourceConfig]:
 
 
 def load_config(project_dir: Path | None = None, config_path: str | None = None) -> Config:
-    """加载完整配置:data/config.json + categories/* + feeds/*。
+    """加载完整配置:data/config.json + feeds/*.yml。
 
     project_dir=None 时回退到当前工作目录。config_path 非空时覆盖默认 config.json 路径。
     """
@@ -93,20 +56,16 @@ def load_config(project_dir: Path | None = None, config_path: str | None = None)
         raise FileNotFoundError(f"Config file not found: {config_file}")
 
     raw = json.loads(config_file.read_text(encoding="utf-8"))
-
-    categories_root = project_dir / "categories"
-    feeds_root = project_dir / "feeds"
-
-    category_configs = _load_category_configs(categories_root, raw.get("categories", {}))
-    sources = _load_feeds(feeds_root)
+    rsshub_base_url = raw.get("rsshub_base_url")
 
     return Config(
-        ai=raw.get("ai", {}),
+        ai=AIConfig.model_validate(raw.get("ai", {})),
         categories=raw.get("categories", {}),
-        category_configs=category_configs,
-        sources=sources,
-        outputs=raw.get("outputs", {}),
-        rsshub_base_url=expand_env(raw.get("rsshub_base_url")) if raw.get("rsshub_base_url") else None,
+        sources=_load_feeds(project_dir / "feeds"),
+        outputs=OutputsConfig.model_validate(raw.get("outputs", {})),
+        rsshub_base_url=expand_env(rsshub_base_url) if rsshub_base_url else None,
         data_dir=data_dir,
-        freshness=raw.get("freshness", {}),
+        freshness=FreshnessConfig.model_validate(raw.get("freshness", {})),
+        queue=QueueConfig.model_validate(raw.get("queue", {})),
+        digest=DigestConfig.model_validate(raw.get("digest", {})),
     )

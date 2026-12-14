@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from src.models import ContentItem
+from src.models import ContentItem, RSSSourceConfig
 
 
 @runtime_checkable
@@ -16,6 +16,7 @@ class Source(Protocol):
     扩展点:未来非 RSS 源(如 B站未公开 API)可实现此 Protocol。
     """
 
+    config: RSSSourceConfig
     category: str
 
     async def fetch(self) -> list[ContentItem]:

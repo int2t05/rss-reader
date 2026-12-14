@@ -1,0 +1,157 @@
+# X 账号时间线(38 个):经 FxEmbed 的 RSS 读取,只保留账号本人帖子,转推不进队列
+# labs = LLM 厂商官方账号;people = 资深开发者、研究者与创作者
+# 增删账号直接改本文件;停用某个账号可加一行 enabled: false
+
+# x/labs
+- name: "OpenAI"
+  url: https://fixupx.com/OpenAI/feed.xml
+  category: x/labs
+
+- name: "OpenAI Developers"
+  url: https://fixupx.com/OpenAIDevs/feed.xml
+  category: x/labs
+
+- name: "Anthropic"
+  url: https://fixupx.com/AnthropicAI/feed.xml
+  category: x/labs
+
+- name: "Claude"
+  url: https://fixupx.com/claudeai/feed.xml
+  category: x/labs
+
+- name: "Google DeepMind"
+  url: https://fixupx.com/GoogleDeepMind/feed.xml
+  category: x/labs
+
+- name: "Google AI"
+  url: https://fixupx.com/GoogleAI/feed.xml
+  category: x/labs
+
+- name: "Google Gemini"
+  url: https://fixupx.com/GeminiApp/feed.xml
+  category: x/labs
+
+- name: "Grok"
+  url: https://fixupx.com/grok/feed.xml
+  category: x/labs
+
+- name: "Mistral AI"
+  url: https://fixupx.com/MistralAI/feed.xml
+  category: x/labs
+
+- name: "DeepSeek"
+  url: https://fixupx.com/deepseek_ai/feed.xml
+  category: x/labs
+
+- name: "Qwen"
+  url: https://fixupx.com/Alibaba_Qwen/feed.xml
+  category: x/labs
+
+- name: "Kimi"
+  url: https://fixupx.com/Kimi_Moonshot/feed.xml
+  category: x/labs
+
+- name: "MiniMax"
+  url: https://fixupx.com/MiniMax_AI/feed.xml
+  category: x/labs
+
+- name: "智谱 Z.ai"
+  url: https://fixupx.com/Zai_org/feed.xml
+  category: x/labs
+
+# x/people
+- name: "Andrej Karpathy"
+  url: https://fixupx.com/karpathy/feed.xml
+  category: x/people
+
+- name: "Simon Willison"
+  url: https://fixupx.com/simonw/feed.xml
+  category: x/people
+
+- name: "Jeremy Howard"
+  url: https://fixupx.com/jeremyphoward/feed.xml
+  category: x/people
+
+- name: "Georgi Gerganov"
+  url: https://fixupx.com/ggerganov/feed.xml
+  category: x/people
+
+- name: "Harrison Chase"
+  url: https://fixupx.com/hwchase17/feed.xml
+  category: x/people
+
+- name: "Amjad Masad"
+  url: https://fixupx.com/amasad/feed.xml
+  category: x/people
+
+- name: "Michael Truell"
+  url: https://fixupx.com/mntruell/feed.xml
+  category: x/people
+
+- name: "Clément Delangue"
+  url: https://fixupx.com/ClementDelangue/feed.xml
+  category: x/people
+
+- name: "Jim Fan"
+  url: https://fixupx.com/DrJimFan/feed.xml
+  category: x/people
+
+- name: "Ilya Sutskever"
+  url: https://fixupx.com/ilyasut/feed.xml
+  category: x/people
+
+- name: "Andrew Ng"
+  url: https://fixupx.com/AndrewYNg/feed.xml
+  category: x/people
+
+- name: "Lilian Weng"
+  url: https://fixupx.com/lilianweng/feed.xml
+  category: x/people
+
+- name: "Sam Altman"
+  url: https://fixupx.com/sama/feed.xml
+  category: x/people
+
+- name: "Boris Cherny"
+  url: https://fixupx.com/bcherny/feed.xml
+  category: x/people
+
+- name: "Tibo（Thibault Sottiaux）"
+  url: https://fixupx.com/thsottiaux/feed.xml
+  category: x/people
+
+- name: "Alex Albert"
+  url: https://fixupx.com/alexalbert__/feed.xml
+  category: x/people
+
+- name: "Demis Hassabis"
+  url: https://fixupx.com/demishassabis/feed.xml
+  category: x/people
+
+- name: "Jeff Dean"
+  url: https://fixupx.com/JeffDean/feed.xml
+  category: x/people
+
+- name: "Logan Kilpatrick"
+  url: https://fixupx.com/OfficialLoganK/feed.xml
+  category: x/people
+
+- name: "宝玉"
+  url: https://fixupx.com/dotey/feed.xml
+  category: x/people
+
+- name: "向阳乔木"
+  url: https://fixupx.com/vista8/feed.xml
+  category: x/people
+
+- name: "swyx"
+  url: https://fixupx.com/swyx/feed.xml
+  category: x/people
+
+- name: "Ethan Mollick"
+  url: https://fixupx.com/emollick/feed.xml
+  category: x/people
+
+- name: "Matt Pocock"
+  url: https://fixupx.com/mattpocockuk/feed.xml
+  category: x/people

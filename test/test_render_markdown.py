@@ -1,4 +1,4 @@
-"""Markdown 简报渲染测试:中文分类、新闻链接名与轻量日期信息。
+"""Markdown 简报渲染测试:今日必读、分类分节、新闻句链接与来源附注。
 
 纯逻辑测试,无网络无 LLM。用真实 ContentItem 数据验证渲染输出。
 """
@@ -8,7 +8,6 @@ from src.models import (
     ContentAnalysis,
     ContentItem,
     ItemProcessing,
-    SourceType,
 )
 from src.render.markdown import render_markdown
 
@@ -19,17 +18,22 @@ def _make_item(
     category_path: str = "ai-research/ai-papers",
     summary: str = "一句话摘要",
     url: str = "https://example.com/post",
+    source: str = "Example Feed",
+    handle: str | None = None,
 ) -> ContentItem:
     """构造带 Tier1 analysis 的测试 ContentItem。"""
+    metadata: dict = {"feed_name": source}
+    if handle:
+        metadata["handle"] = handle
     return ContentItem(
-        id="rss_test_abc",
-        source_type=SourceType.RSS,
+        id=f"rss_{source}_{url}",
         title=title,
         url=url,
         content="内容",
         author="作者",
         published_at=datetime(2026, 9, 17, tzinfo=UTC),
         category=category_path,
+        metadata=metadata,
         processing=ItemProcessing(
             analysis=ContentAnalysis(
                 category_path=category_path,
@@ -97,11 +101,22 @@ def test_render_markdown_hides_internal_score():
     assert "分数" not in md
 
 
-def test_render_markdown_contains_item_date():
-    """每条目用简体中文显示发布日期。"""
-    items = [_make_item()]
-    md = render_markdown(items, date=datetime(2026, 9, 17, tzinfo=UTC))
-    assert "发布于 9月17日" in md
+def test_render_markdown_meta_line_has_source_and_date():
+    """条目附注行给出来源与发布日期。"""
+    md = render_markdown([_make_item(source="OpenAI Blog")], date=datetime(2026, 9, 17, tzinfo=UTC))
+    assert "*来源 OpenAI Blog · 发布于 9月17日*" in md
+
+
+def test_render_markdown_meta_line_includes_x_handle():
+    """X 帖子的附注行带 @账号,括号做 Markdown 转义。"""
+    item = _make_item(
+        category_path="x/labs",
+        source="Anthropic",
+        handle="AnthropicAI",
+        url="https://x.com/AnthropicAI/status/1",
+    )
+    md = render_markdown([item], date=datetime(2026, 9, 17, tzinfo=UTC))
+    assert r"*来源 Anthropic \(@AnthropicAI\) · 发布于 9月17日*" in md
 
 
 def test_render_markdown_falls_back_to_source_title_when_summary_is_empty():
@@ -128,6 +143,38 @@ def test_render_markdown_groups_items_by_category():
     idx_c = md.find("新闻C")
     assert idx_a < idx_b  # 同分类相邻
     assert idx_c != -1
+
+
+def test_render_markdown_section_order_follows_config():
+    """分节顺序跟配置顺序,不按字母序。"""
+    items = [
+        _make_item(summary="新闻S", category_path="systems/eng-blog"),
+        _make_item(summary="新闻A", category_path="ai-research/ai-papers"),
+    ]
+    md = render_markdown(
+        items,
+        date=datetime(2026, 9, 17, tzinfo=UTC),
+        category_labels={"ai-research": "AI 研究", "systems": "系统工程"},
+    )
+    assert md.find("新闻A") < md.find("新闻S")
+
+
+def test_render_markdown_must_read_section_first():
+    """必读条目单独成节置于最前,附注里标注所属分类,且不在分类节重复。"""
+    top = _make_item(summary="头条新闻", category_path="research/arxiv-cs", url="https://arxiv.org/abs/1")
+    other = _make_item(summary="普通新闻", category_path="ai-research/ai-papers", url="https://example.com/2")
+    md = render_markdown(
+        [top, other],
+        date=datetime(2026, 9, 17, tzinfo=UTC),
+        category_labels={"ai-research": "AI 研究", "research": "论文科研"},
+        must_read=[top],
+    )
+    assert "## 今日必读 {#must-read}" in md
+    assert md.find("## 今日必读") < md.find("## AI 研究")
+    assert "*分类 论文科研 · 来源 Example Feed · 发布于 9月17日*" in md
+    assert md.count("头条新闻") == 1
+    assert "## 论文科研" not in md  # 该分类只剩必读条目,分类节不再出现
+    assert "普通新闻" in md
 
 
 def test_render_markdown_empty_items():

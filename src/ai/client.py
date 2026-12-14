@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import os
-from dataclasses import dataclass
 
 from anthropic import APIConnectionError, APIStatusError, AsyncAnthropic, RateLimitError
 from tenacity import (
@@ -13,6 +12,8 @@ from tenacity import (
     stop_after_attempt,
     wait_exponential,
 )
+
+from src.models import AIConfig
 
 logger = logging.getLogger(__name__)
 
@@ -28,21 +29,6 @@ def _is_retryable(exc: Exception) -> bool:
     if isinstance(exc, _RETRYABLE):
         return True
     return bool(isinstance(exc, APIStatusError) and exc.status_code >= 500)
-
-
-@dataclass
-class AIClientConfig:
-    """AI 客户端配置:provider + model + api_key_env + base_url + 并发参数。
-
-    示例:
-        cfg = AIClientConfig(provider="anthropic", model="glm-5.3-flash", api_key_env="OPENAI_API_KEY")
-    """
-
-    provider: str
-    model: str
-    api_key_env: str
-    base_url: str | None = None
-    analysis_concurrency: int = 5
 
 
 def _normalize_base_url(base_url: str) -> str:
@@ -64,7 +50,7 @@ class AIClient:
     响应体是 content blocks,正文取全部 text block 拼接(reasoning/thinking block 不进正文)。
     """
 
-    def __init__(self, config: AIClientConfig):
+    def __init__(self, config: AIConfig):
         """从 config 读取 API key(从 api_key_env 指定的环境变量),构造 AsyncAnthropic 客户端。"""
         self.config = config
         api_key = os.environ.get(config.api_key_env)

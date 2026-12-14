@@ -1,4 +1,4 @@
-"""配置加载测试:JSON + YAML + ${VAR} 环境变量展开。"""
+"""配置加载测试:JSON 主配置 + YAML 源配置 + ${VAR} 环境变量展开。"""
 import json
 from pathlib import Path
 
@@ -9,27 +9,26 @@ from src.config import load_config
 
 @pytest.fixture
 def config_dir(tmp_path: Path) -> Path:
-    """构造最小可用的项目配置目录:data/config.json + categories/*.json + feeds/*.yml。"""
+    """构造最小可用的项目配置目录:data/config.json + feeds/*.yml。"""
     (tmp_path / "data").mkdir()
-    (tmp_path / "categories").mkdir()
     (tmp_path / "feeds").mkdir()
 
     (tmp_path / "data" / "config.json").write_text(
         json.dumps(
             {
                 "ai": {
-                    "provider": "openai",
                     "model": "gpt-4o-mini",
                     "api_key_env": "OPENAI_API_KEY",
                     "analysis_concurrency": 5,
                 },
                 "rsshub_base_url": None,
+                "digest": {"daily_limit": 12, "max_per_source": 1, "must_read": 2},
                 "categories": {
                     "ai-research": {
                         "enabled": True,
                         "display_name": "AI 研究",
                         "threshold": 7.0,
-                        "digest_limit": 8,
+                        "digest_limit": 5,
                         "children": ["ai-vendor", "ai-researcher", "ai-papers"],
                     },
                     "finance": {
@@ -41,21 +40,6 @@ def config_dir(tmp_path: Path) -> Path:
                     },
                 },
                 "outputs": {"github_pages": True, "webhook": []},
-            },
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-
-    (tmp_path / "categories" / "ai-research").mkdir()
-    (tmp_path / "categories" / "ai-research" / "category.json").write_text(
-        json.dumps(
-            {
-                "enabled": True,
-                "display_name": "AI 研究",
-                "threshold": 7.0,
-                "digest_limit": 8,
-                "children": ["ai-vendor", "ai-researcher", "ai-papers"],
             },
             ensure_ascii=False,
         ),
@@ -76,29 +60,33 @@ def config_dir(tmp_path: Path) -> Path:
 def test_load_config_reads_main_json(config_dir: Path):
     """load_config 读取 data/config.json,填充 ai/categories/outputs。"""
     cfg = load_config(config_dir)
-    assert cfg.ai["provider"] == "openai"
-    assert cfg.ai["model"] == "gpt-4o-mini"
-    assert cfg.ai["analysis_concurrency"] == 5
+    assert cfg.ai.model == "gpt-4o-mini"
+    assert cfg.ai.analysis_concurrency == 5
     assert "ai-research" in cfg.categories
-    assert cfg.outputs["github_pages"] is True
+    assert cfg.outputs.github_pages is True
 
 
-def test_load_config_reads_categories_dir(config_dir: Path):
-    """load_config 遍历 categories/<cat>/category.json,构造 CategoryConfig 列表。"""
+def test_load_config_keeps_raw_categories(config_dir: Path):
+    """categories 段原样保留(含未启用分类),由 CategoryRegistry 负责筛选。"""
     cfg = load_config(config_dir)
-    cats = {c.name: c for c in cfg.category_configs}
-    assert "ai-research" in cats
-    assert cats["ai-research"].threshold == 7.0
-    assert cats["ai-research"].children == ["ai-vendor", "ai-researcher", "ai-papers"]
+    assert cfg.categories["ai-research"]["threshold"] == 7.0
+    assert cfg.categories["ai-research"]["children"] == ["ai-vendor", "ai-researcher", "ai-papers"]
+    assert cfg.categories["finance"]["enabled"] is False
 
 
-def test_load_config_filters_disabled_categories(config_dir: Path):
-    """enabled=False 的分类(如 finance)不进 category_configs,但保留在 raw categories dict。"""
+def test_load_config_reads_digest_budget(config_dir: Path):
+    """阅读预算从 digest 段读取。"""
     cfg = load_config(config_dir)
-    cat_names = [c.name for c in cfg.category_configs]
-    assert "ai-research" in cat_names
-    assert "finance" not in cat_names  # 被过滤
-    assert "finance" in cfg.categories  # 但 raw 保留
+    assert cfg.digest.daily_limit == 12
+    assert cfg.digest.max_per_source == 1
+    assert cfg.digest.must_read == 2
+
+
+def test_load_config_defaults_for_missing_sections(config_dir: Path):
+    """未写的 queue / freshness 段取默认值。"""
+    cfg = load_config(config_dir)
+    assert cfg.queue.max_per_source == 30
+    assert cfg.freshness.max_age_days == 7
 
 
 def test_load_config_reads_feeds_yml(config_dir: Path):
@@ -152,7 +140,7 @@ def test_load_config_rsshub_base_url_none(config_dir: Path):
 
 
 def test_config_default_data_dir_when_none(monkeypatch: pytest.MonkeyPatch, config_dir: Path):
-    """data_dir=None 时回退到项目根 data/。"""
+    """project_dir=None 时回退到当前工作目录。"""
     monkeypatch.chdir(config_dir)
     cfg = load_config(None)
-    assert cfg.ai["provider"] == "openai"
+    assert cfg.ai.model == "gpt-4o-mini"

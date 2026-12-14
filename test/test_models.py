@@ -1,13 +1,14 @@
-"""模型层测试:ContentItem / RSSSourceConfig / CategoryConfig / ContentAnalysis。"""
+"""模型层测试:配置模型、ContentItem、ContentAnalysis、CategoryConfig。"""
 from datetime import UTC, datetime
 
 from src.models import (
+    AIConfig,
     CategoryConfig,
     ContentAnalysis,
     ContentItem,
+    DigestConfig,
     ItemProcessing,
     RSSSourceConfig,
-    SourceType,
 )
 
 
@@ -15,7 +16,6 @@ def test_content_item_minimal():
     """ContentItem 最小字段可构造。"""
     item = ContentItem(
         id="rss_test_abc",
-        source_type=SourceType.RSS,
         title="测试标题",
         url="https://example.com/post",
         content="正文",
@@ -31,7 +31,6 @@ def test_content_item_with_category_hint_and_metadata():
     """源级 category hint 与 metadata 可携带。"""
     item = ContentItem(
         id="rss_test_abc",
-        source_type=SourceType.RSS,
         title="测试",
         url="https://example.com/post",
         content="正文",
@@ -44,15 +43,43 @@ def test_content_item_with_category_hint_and_metadata():
     assert item.metadata["tags"] == ["llm", "safety"]
 
 
+def test_source_falls_back_to_item_id():
+    """没有 feed_name 时来源标识退回条目 ID,视为独立来源。"""
+    item = ContentItem(
+        id="rss_test_abc",
+        title="测试",
+        url="https://example.com/post",
+        content="正文",
+        author="作者",
+        published_at=datetime(2026, 9, 17, tzinfo=UTC),
+    )
+    assert item.source == "rss_test_abc"
+    assert item.source_label == "Unknown"
+
+
+def test_source_label_appends_x_handle():
+    """X 帖子的来源显示名附带 @账号。"""
+    item = ContentItem(
+        id="rss_x_abc",
+        title="测试",
+        url="https://x.com/OpenAI/status/1",
+        content="正文",
+        author="OpenAI",
+        published_at=datetime(2026, 9, 17, tzinfo=UTC),
+        metadata={"feed_name": "OpenAI", "handle": "OpenAI"},
+    )
+    assert item.source == "OpenAI"
+    assert item.source_label == "OpenAI (@OpenAI)"
+
+
 def test_rss_source_config_defaults():
-    """RSSSourceConfig enabled 默认 True,content_extractor 默认 None。"""
+    """RSSSourceConfig enabled 默认 True。"""
     cfg = RSSSourceConfig(
         name="Anthropic News",
         url="https://www.anthropic.com/news/rss.xml",
         category="ai-research/ai-vendor",
     )
     assert cfg.enabled is True
-    assert cfg.content_extractor is None
 
 
 def test_rss_source_config_disabled():
@@ -87,7 +114,7 @@ def test_category_config_with_children():
         enabled=True,
         display_name="AI 研究",
         threshold=7.0,
-        digest_limit=8,
+        digest_limit=5,
         children=["ai-vendor", "ai-researcher", "ai-papers"],
     )
     assert len(cfg.children) == 3
@@ -104,7 +131,7 @@ def test_content_analysis_score_and_tags():
     )
     assert analysis.score == 8.5
     assert analysis.tags == ["llm", "reasoning"]
-    assert analysis.reason is None
+    assert analysis.failed is False
 
 
 def test_item_processing_holds_tier1_analysis():
@@ -121,7 +148,16 @@ def test_item_processing_holds_tier1_analysis():
     assert proc.analysis.score == 7.0
 
 
-def test_source_type_is_str_enum():
-    """SourceType 是 str enum,值可序列化为字符串。"""
-    assert SourceType.RSS == "rss"
-    assert SourceType.API == "api"
+def test_digest_config_defaults():
+    """阅读预算默认值:每日 20 条、单一来源 2 条、必读 3 条。"""
+    cfg = DigestConfig()
+    assert cfg.daily_limit == 20
+    assert cfg.max_per_source == 2
+    assert cfg.must_read == 3
+
+
+def test_ai_config_never_holds_key():
+    """AI 配置只存环境变量名,默认值不含密钥。"""
+    cfg = AIConfig()
+    assert cfg.api_key_env == "OPENAI_API_KEY"
+    assert not hasattr(cfg, "api_key")

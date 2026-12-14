@@ -1,16 +1,17 @@
-"""RSS 源抓取测试:真实抓取公开 RSS feed,验证 ContentItem 结构与日期过滤。
+"""RSS 源抓取测试:HTML 转文本、源工厂,以及真实抓取公开 RSS feed 验证 ContentItem 结构。
 
-非 mock:抓取真实公开 RSS feed(hnrss.org / github.blog),验证端到端。
+非 mock:抓取真实公开 RSS feed(hnrss.org / arXiv),验证端到端。
 """
 
 import httpx
 import pytest
 
-from src.models import ContentItem, RSSSourceConfig, SourceType
+from src.models import ContentItem, RSSSourceConfig
 from src.sources.base import Source
+from src.sources.factory import build_source
 from src.sources.registry import SourceRegistry
-from src.sources.rss import RSSSource
-from src.sources.rsshub import build_source
+from src.sources.rss import RSSSource, html_to_text
+from src.sources.x import XSource
 
 
 @pytest.fixture
@@ -20,8 +21,26 @@ async def http_client():
         yield client
 
 
+def test_html_to_text_strips_tags_and_entities():
+    """HTML 片段转纯文本:去标签、解实体、折叠空白。"""
+    raw = "<p>Hello &amp; welcome</p><p>第二段<br />换行</p>"
+    assert html_to_text(raw) == "Hello & welcome 第二段 换行"
+
+
+def test_html_to_text_drops_script_and_style():
+    """script/style 内容不进正文。"""
+    raw = "<p>正文</p><script>alert(1)</script><style>.a{color:red}</style>"
+    assert html_to_text(raw) == "正文"
+
+
+def test_html_to_text_keeps_plain_text():
+    """无标签文本原样保留(空白折叠)。"""
+    assert html_to_text("  纯文本\n  内容 ") == "纯文本 内容"
+    assert html_to_text("") == ""
+
+
 def test_rss_source_is_source_protocol():
-    """RSSSource 符合 Source Protocol(category 属性 + fetch 方法)。"""
+    """RSSSource 符合 Source Protocol(config/category 属性 + fetch 方法)。"""
     cfg = RSSSourceConfig(name="Test", url="https://example.com/feed", category="test/sub")
     src = RSSSource(cfg, http_client=None)  # type: ignore[arg-type]
     assert isinstance(src, Source)
@@ -50,7 +69,29 @@ def test_rsshub_source_passthrough_for_http_url():
     cfg = RSSSourceConfig(name="HN", url="https://hnrss.org/frontpage", category="dev-community/forums")
     src = build_source(cfg, rsshub_base_url="https://rsshub.app", http_client=None)  # type: ignore[arg-type]
     assert src is not None
+    assert isinstance(src, RSSSource)
     assert src.config.url == "https://hnrss.org/frontpage"
+
+
+def test_build_source_returns_x_source_for_x_feed():
+    """X feed 地址走 XSource。"""
+    cfg = RSSSourceConfig(name="OpenAI", url="https://fixupx.com/OpenAI/feed.xml", category="x/labs")
+    src = build_source(cfg, rsshub_base_url=None, http_client=None)  # type: ignore[arg-type]
+    assert isinstance(src, XSource)
+    assert src.handle == "OpenAI"
+
+
+def test_source_registry_keeps_registration_order():
+    """SourceRegistry 按注册顺序保存源。"""
+    cfg1 = RSSSourceConfig(name="A", url="https://a.example.com/feed", category="ai-research/ai-vendor")
+    cfg2 = RSSSourceConfig(name="B", url="https://b.example.com/feed", category="systems/eng-blog")
+    s1 = RSSSource(cfg1, http_client=None)  # type: ignore[arg-type]
+    s2 = RSSSource(cfg2, http_client=None)  # type: ignore[arg-type]
+    reg = SourceRegistry()
+    reg.register(s1)
+    reg.register(s2)
+    assert reg.all() == [s1, s2]
+    assert len(reg) == 2
 
 
 @pytest.mark.network
@@ -66,11 +107,11 @@ async def test_fetch_real_rss_returns_content_items(http_client: httpx.AsyncClie
     assert len(items) > 0, "hnrss.org frontpage 应返回非空条目"
     first = items[0]
     assert isinstance(first, ContentItem)
-    assert first.source_type == SourceType.RSS
     assert first.title
     assert first.url.startswith("http")
     assert first.published_at is not None
     assert first.metadata.get("feed_name") == "Hacker News"
+    assert "<" not in first.content  # 正文已转纯文本
 
 
 @pytest.mark.network
@@ -86,20 +127,6 @@ async def test_fetch_invalid_url_returns_empty_not_raises(http_client: httpx.Asy
     assert items == []
 
 
-def test_source_registry_register_and_by_category():
-    """SourceRegistry 注册源,按分类过滤。"""
-    cfg1 = RSSSourceConfig(name="A", url="https://a.example.com/feed", category="ai-research/ai-vendor")
-    cfg2 = RSSSourceConfig(name="B", url="https://b.example.com/feed", category="systems/eng-blog")
-    s1 = RSSSource(cfg1, http_client=None)  # type: ignore[arg-type]
-    s2 = RSSSource(cfg2, http_client=None)  # type: ignore[arg-type]
-    reg = SourceRegistry()
-    reg.register(s1)
-    reg.register(s2)
-    assert len(reg.all()) == 2
-    ai = reg.by_category("ai-research")
-    assert s1 in ai and s2 not in ai
-
-
 @pytest.mark.network
 async def test_fetch_arxiv_cs_ai_returns_items(http_client: httpx.AsyncClient):
     """真实抓取 arXiv cs.AI RSS,验证 arXiv 子类可订阅。"""
@@ -112,5 +139,4 @@ async def test_fetch_arxiv_cs_ai_returns_items(http_client: httpx.AsyncClient):
     items = await src.fetch()
     # arXiv RSS 可能为空(新论文每日更新),但抓取不应抛异常
     for it in items:
-        assert it.source_type == SourceType.RSS
         assert it.category == "research/arxiv-cs"

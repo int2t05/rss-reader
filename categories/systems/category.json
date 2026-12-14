@@ -1,7 +1,0 @@
-{
-  "enabled": true,
-  "display_name": "系统工程",
-  "threshold": 5.0,
-  "digest_limit": 5,
-  "children": ["eng-blog", "framework", "cn-tech"]
-}

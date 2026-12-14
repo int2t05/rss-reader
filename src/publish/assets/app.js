@@ -1,9 +1,10 @@
-/* rss-reader 轻量交互：深浅主题切换、已读状态持久化、关键词与未读筛选 */
+/* rss-reader 阅读交互：主题切换、已读状态、筛选（关键词 / 未读 / 必读 / 研究相关）、目录高亮 */
 (() => {
   const THEME_KEY = 'rss-reader-theme';
   const root = document.documentElement;
-  const toggleBtn = document.querySelector('[data-theme-toggle]');
 
+  // ── 主题切换 ──
+  const toggleBtn = document.querySelector('[data-theme-toggle]');
   if (toggleBtn) {
     const syncLabel = (theme) => {
       const label = theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
@@ -19,34 +20,58 @@
     });
   }
 
-  const dayKey = document.body.dataset.briefingDay;
-  const items = Array.from(document.querySelectorAll('[data-brief-item]'));
-  const sections = Array.from(document.querySelectorAll('[data-category-section]'));
-  const progressEl = document.querySelector('[data-read-progress]');
-  const searchInput = document.querySelector('[data-brief-search]');
-  const unreadBtn = document.querySelector('[data-unread-only]');
-  const emptyEl = document.querySelector('[data-filter-empty]');
-
-  if (!dayKey || items.length === 0) return;
-
-  const STORAGE_KEY = `rss-reader-read:${dayKey}`;
-  let readSet = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (Array.isArray(saved)) readSet = new Set(saved);
-  } catch {
-    readSet = new Set();
-  }
-
-  const persist = () => {
+  // ── 已读状态：按日期分键存储条目 ID ──
+  const readKey = (day) => `rss-reader-read:${day}`;
+  const loadRead = (day) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(readSet)));
+      const saved = JSON.parse(localStorage.getItem(readKey(day)) || '[]');
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+      return new Set();
+    }
+  };
+  const saveRead = (day, readSet) => {
+    try {
+      localStorage.setItem(readKey(day), JSON.stringify(Array.from(readSet)));
     } catch {
       /* 忽略存储受限环境 */
     }
   };
 
-  let hideRead = false;
+  // ── 日历归档：整期已读的日子变色 ──
+  const chips = Array.from(document.querySelectorAll('[data-day-chip]'));
+  if (chips.length) {
+    let readDays = 0;
+    for (const chip of chips) {
+      const count = Number(chip.dataset.count) || 0;
+      if (count > 0 && loadRead(chip.dataset.day).size >= count) {
+        chip.classList.add('is-read');
+        readDays += 1;
+      }
+    }
+    const totalEl = document.querySelector('[data-read-total]');
+    if (totalEl) {
+      totalEl.textContent = ` · 已读 ${readDays} 期`;
+      totalEl.hidden = false;
+    }
+  }
+
+  // ── 简报页 ──
+  const dayKey = document.body.dataset.briefingDay;
+  const items = Array.from(document.querySelectorAll('[data-brief-item]'));
+  if (!dayKey || items.length === 0) return;
+
+  const sections = Array.from(document.querySelectorAll('[data-category-section]'));
+  const progressEl = document.querySelector('[data-read-progress]');
+  const barEl = document.querySelector('[data-read-bar]');
+  const searchInput = document.querySelector('[data-brief-search]');
+  const filterBtns = Array.from(document.querySelectorAll('[data-filter]'));
+  const readAllBtn = document.querySelector('[data-read-all]');
+  const emptyEl = document.querySelector('[data-filter-empty]');
+
+  const readSet = loadRead(dayKey);
+  const persist = () => saveRead(dayKey, readSet);
+  const filters = { unread: false, must: false, research: false };
 
   const refreshView = () => {
     const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
@@ -62,7 +87,11 @@
       if (btn) btn.textContent = isRead ? '已读' : '标记已读';
 
       const textOk = !q || (item.dataset.search || '').toLowerCase().includes(q);
-      const show = textOk && (!hideRead || !isRead);
+      const show =
+        textOk &&
+        (!filters.unread || !isRead) &&
+        (!filters.must || item.hasAttribute('data-must')) &&
+        (!filters.research || item.hasAttribute('data-research'));
       item.classList.toggle('is-hidden', !show);
       if (show) visibleTotal += 1;
     }
@@ -72,12 +101,9 @@
       sec.classList.toggle('is-hidden', !hasVisible);
     }
 
-    if (progressEl) {
-      progressEl.textContent = `已读 ${readCount} / ${items.length}`;
-    }
-    if (emptyEl) {
-      emptyEl.classList.toggle('is-hidden', visibleTotal > 0);
-    }
+    if (progressEl) progressEl.textContent = `已读 ${readCount} / ${items.length}`;
+    if (barEl) barEl.style.width = `${(readCount / items.length) * 100}%`;
+    if (emptyEl) emptyEl.classList.toggle('is-hidden', visibleTotal > 0);
   };
 
   for (const item of items) {
@@ -104,13 +130,46 @@
   }
 
   if (searchInput) searchInput.addEventListener('input', refreshView);
-  if (unreadBtn) {
-    unreadBtn.addEventListener('click', () => {
-      hideRead = !hideRead;
-      unreadBtn.classList.toggle('is-active', hideRead);
-      unreadBtn.setAttribute('aria-pressed', hideRead ? 'true' : 'false');
+
+  for (const btn of filterBtns) {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.filter;
+      filters[name] = !filters[name];
+      btn.classList.toggle('is-active', filters[name]);
+      btn.setAttribute('aria-pressed', filters[name] ? 'true' : 'false');
       refreshView();
     });
+  }
+
+  if (readAllBtn) {
+    readAllBtn.addEventListener('click', () => {
+      for (const item of items) readSet.add(item.dataset.itemId || '');
+      persist();
+      refreshView();
+    });
+  }
+
+  // ── 目录高亮：滚动时左侧目录跟随当前分节 ──
+  const spyLinks = new Map(
+    Array.from(document.querySelectorAll('[data-spy-link]')).map((link) => [link.dataset.spyLink, link])
+  );
+  if (spyLinks.size && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const setActive = (slug) => {
+      for (const [key, link] of spyLinks) link.classList.toggle('is-active', key === slug);
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const first = sections.find((sec) => visible.has(sec.id));
+        if (first) setActive(first.id);
+      },
+      { rootMargin: '-84px 0px -60% 0px', threshold: 0 }
+    );
+    for (const sec of sections) observer.observe(sec);
   }
 
   refreshView();

@@ -1,6 +1,6 @@
-"""CLI 入口测试:--check-config / --fetch-only / 参数解析。
+"""CLI 入口测试:参数解析、子命令分发与 --check-config。
 
-非 mock:真实加载 tmp_path 下的配置目录,真实抓取 HN 验证 --fetch-only。
+非 mock:真实加载 tmp_path 下的配置目录;--fetch-only 真实抓取 HN。
 """
 import json
 from pathlib import Path
@@ -10,51 +10,42 @@ import pytest
 from src.main import build_parser, run_check_config, run_fetch_only
 
 
-@pytest.fixture
-def project_dir(tmp_path: Path) -> Path:
-    """最小项目目录:data/config.json + categories/ + feeds/。"""
-    (tmp_path / "data").mkdir()
-    (tmp_path / "categories").mkdir()
-    (tmp_path / "feeds").mkdir()
-    (tmp_path / "data" / "config.json").write_text(
+def _write_config(project: Path, categories: dict, feed_yml: str) -> None:
+    """写最小项目配置:data/config.json + feeds/。"""
+    (project / "data").mkdir(parents=True, exist_ok=True)
+    (project / "feeds").mkdir(parents=True, exist_ok=True)
+    (project / "data" / "config.json").write_text(
         json.dumps(
             {
-                "ai": {"provider": "openai", "model": "gpt-4o-mini", "api_key_env": "OPENAI_API_KEY"},
+                "ai": {"model": "gpt-4o-mini", "api_key_env": "OPENAI_API_KEY"},
                 "rsshub_base_url": None,
-                "categories": {
-                    "ai-research": {
-                        "enabled": True,
-                        "display_name": "AI 研究",
-                        "threshold": 7.0,
-                        "digest_limit": 8,
-                        "children": ["ai-vendor", "ai-researcher", "ai-papers"],
-                    }
-                },
+                "categories": categories,
                 "outputs": {"github_pages": True, "webhook": []},
             },
             ensure_ascii=False,
         ),
         encoding="utf-8",
     )
-    (tmp_path / "categories" / "ai-research").mkdir()
-    (tmp_path / "categories" / "ai-research" / "category.json").write_text(
-        json.dumps(
-            {
+    (project / "feeds" / "sources.yml").write_text(feed_yml, encoding="utf-8")
+
+
+@pytest.fixture
+def project_dir(tmp_path: Path) -> Path:
+    """最小项目目录:data/config.json + feeds/。"""
+    _write_config(
+        tmp_path,
+        {
+            "ai-research": {
                 "enabled": True,
                 "display_name": "AI 研究",
                 "threshold": 7.0,
-                "digest_limit": 8,
+                "digest_limit": 5,
                 "children": ["ai-vendor", "ai-researcher", "ai-papers"],
-            },
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    (tmp_path / "feeds" / "ai-research.yml").write_text(
+            }
+        },
         "- name: Anthropic News\n"
         "  url: https://www.anthropic.com/news/rss.xml\n"
         "  category: ai-research/ai-vendor\n",
-        encoding="utf-8",
     )
     return tmp_path
 
@@ -110,12 +101,6 @@ def test_run_check_config_returns_zero(project_dir: Path, capsys: pytest.Capture
     assert "1" in captured.out  # 1 个源
 
 
-def test_run_check_config_missing_config(tmp_path: Path, capsys: pytest.CaptureFixture):
-    """--check-config 无 config.json 时返回非零。"""
-    exit_code = run_check_config(tmp_path)
-    assert exit_code != 0
-
-
 def test_main_classify_only_dispatches(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """main() 收到 --classify-only 时分发到 run_classify_only(通过 spy 验证调用,非 mock LLM)。"""
     from src import main as main_mod
@@ -147,6 +132,7 @@ def test_main_select_only_dispatches(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     monkeypatch.setattr(main_mod, "load_dotenv", lambda **kw: None)
     exit_code = main_mod.main(["--select-only"])
     assert exit_code == 0
+    assert called["args"] == (None, None)
 
 
 def test_main_default_dispatches_to_pipeline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
@@ -183,51 +169,30 @@ def test_main_default_no_publish_false(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert called["args"][1] is False  # 默认发布
 
 
+def test_main_until_without_date_errors(monkeypatch: pytest.MonkeyPatch):
+    """--until 需要与 --date 同用,单独给出时报错退出。"""
+    from src import main as main_mod
+
+    monkeypatch.setattr(main_mod, "load_dotenv", lambda **kw: None)
+    with pytest.raises(SystemExit):
+        main_mod.main(["--until", "2026-12-01"])
+
+
 @pytest.mark.network
 async def test_run_fetch_only_real_hn(tmp_path: Path, capsys: pytest.CaptureFixture):
     """--fetch-only 真实抓取 HN,返回 0,输出条目数。"""
-    (tmp_path / "data").mkdir()
-    (tmp_path / "categories").mkdir()
-    (tmp_path / "feeds").mkdir()
-    (tmp_path / "data" / "config.json").write_text(
-        json.dumps(
-            {
-                "ai": {"provider": "openai", "model": "gpt-4o-mini", "api_key_env": "OPENAI_API_KEY"},
-                "rsshub_base_url": None,
-                "categories": {
-                    "dev-community": {
-                        "enabled": True,
-                        "display_name": "开发者社区",
-                        "threshold": 5.0,
-                        "digest_limit": 5,
-                        "children": ["forums"],
-                    }
-                },
-                "outputs": {},
-            },
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    (tmp_path / "categories" / "dev-community").mkdir()
-    (tmp_path / "categories" / "dev-community" / "category.json").write_text(
-        json.dumps(
-            {
+    _write_config(
+        tmp_path,
+        {
+            "dev-community": {
                 "enabled": True,
                 "display_name": "开发者社区",
                 "threshold": 5.0,
-                "digest_limit": 5,
+                "digest_limit": 3,
                 "children": ["forums"],
-            },
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    (tmp_path / "feeds" / "dev-community.yml").write_text(
-        "- name: Hacker News\n"
-        "  url: https://hnrss.org/frontpage\n"
-        "  category: dev-community/forums\n",
-        encoding="utf-8",
+            }
+        },
+        "- name: Hacker News\n  url: https://hnrss.org/frontpage\n  category: dev-community/forums\n",
     )
     exit_code = await run_fetch_only(tmp_path)
     assert exit_code == 0

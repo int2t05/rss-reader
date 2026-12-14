@@ -89,6 +89,7 @@
   --brand-hover:      var(--primary-700);
   --brand-soft:       var(--primary-100);
   --brand-soft-text:  var(--primary-900);
+  --brand-edge:        rgba(180, 93, 20, 0.26);
   --brand-on-solid:   #ffffff;
   --focus-ring:       rgba(180, 93, 20, 0.3);
 
@@ -115,6 +116,7 @@ html[data-theme="dark"] {
   --brand-hover:      var(--primary-200);
   --brand-soft:       var(--primary-950);
   --brand-soft-text:  var(--primary-200);
+  --brand-edge:        rgba(246, 203, 99, 0.28);
   --brand-on-solid:   var(--neutral-950);
   --focus-ring:       rgba(246, 203, 99, 0.35);
 

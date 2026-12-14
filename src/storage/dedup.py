@@ -1,4 +1,4 @@
-"""SQLite 去重状态:记录已处理的 item_id + fetched_at,避免重复分析。"""
+"""SQLite 去重状态:记录已处理的 item_id + fetched_at,作为 RSS 队列的消费位点。"""
 
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ class DedupStore:
 
     示例:
         store = DedupStore("data/dedup.db")
-        if not store.is_processed(item.id):
-            await analyze(item)
-            store.mark_processed(item.id)
+        fresh = store.batch_unprocessed([item.id for item in items])
+        store.mark_processed(fresh)
     """
 
     def __init__(self, db_path: Path | str):
         """打开 SQLite 文件,自动建表。WAL 模式提升并发写,check_same_thread=False 适配 async。"""
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=NORMAL")
@@ -29,22 +29,6 @@ class DedupStore:
                 fetched_at TEXT NOT NULL
             )
             """
-        )
-        self._conn.commit()
-
-    def is_processed(self, item_id: str) -> bool:
-        """查询 item_id 是否已处理。"""
-        cur = self._conn.execute(
-            "SELECT 1 FROM processed_items WHERE item_id = ?", (item_id,)
-        )
-        return cur.fetchone() is not None
-
-    def mark_processed(self, item_id: str) -> None:
-        """标记 item_id 为已处理(INSERT OR IGNORE,幂等)。"""
-        now = datetime.now(UTC).isoformat()
-        self._conn.execute(
-            "INSERT OR IGNORE INTO processed_items (item_id, fetched_at) VALUES (?, ?)",
-            (item_id, now),
         )
         self._conn.commit()
 
@@ -60,19 +44,15 @@ class DedupStore:
         processed = {row[0] for row in cur.fetchall()}
         return [iid for iid in item_ids if iid not in processed]
 
-    def get_processed_at(self, item_id: str) -> datetime | None:
-        """返回 item_id 的处理时间,未处理返回 None。"""
-        cur = self._conn.execute(
-            "SELECT fetched_at FROM processed_items WHERE item_id = ?", (item_id,)
+    def mark_processed(self, item_ids: list[str]) -> None:
+        """批量标记 item_id 为已处理(INSERT OR IGNORE,幂等,单事务提交)。"""
+        if not item_ids:
+            return
+        now = datetime.now(UTC).isoformat()
+        self._conn.executemany(
+            "INSERT OR IGNORE INTO processed_items (item_id, fetched_at) VALUES (?, ?)",
+            [(iid, now) for iid in item_ids],
         )
-        row = cur.fetchone()
-        if row is None:
-            return None
-        return datetime.fromisoformat(row[0])
-
-    def clear(self) -> None:
-        """清空去重表,用于 re-run 场景。"""
-        self._conn.execute("DELETE FROM processed_items")
         self._conn.commit()
 
     def close(self) -> None:

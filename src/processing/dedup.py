@@ -1,7 +1,7 @@
-"""Tier2 去重与分组:跨源 URL 去重(保留高分)+ 按分类路径分组。
+"""Tier2 去重与分组:跨源 URL 去重(保留高分)+ 按顶层分类分组。
 
 URL 去重依赖 utils/url.normalize_url 规范化(去 fragment/追踪参数/统一 https/小写 host)。
-分类分组支持按完整路径或父分类前缀分组(主题去重时按父分组降低 prompt 大小)。
+分组按 category_path 的父分类前缀(ai-research/ai-papers → ai-research),主题去重与阅读预算都用它。
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from src.models import ContentItem
 from src.utils.url import normalize_url
 
 
-def _item_score(item: ContentItem) -> float:
+def item_score(item: ContentItem) -> float:
     """提取 item 的 Tier1 分数,无 analysis 返回 0.0。"""
     if item.processing and item.processing.analysis:
         return item.processing.analysis.score
@@ -30,34 +30,21 @@ def dedup_by_url(items: list[ContentItem]) -> list[ContentItem]:
     for item in items:
         norm = normalize_url(item.url)
         existing = by_url.get(norm)
-        if existing is None:
-            by_url[norm] = item
-            continue
-        existing_score = _item_score(existing)
-        new_score = _item_score(item)
-        if new_score > existing_score:
+        if existing is None or item_score(item) > item_score(existing):
             by_url[norm] = item
     return list(by_url.values())
 
 
-def group_by_category(
-    items: list[ContentItem],
-    by_parent: bool = False,
-) -> dict[str, list[ContentItem]]:
-    """按 analysis.category_path 分组。
+def group_by_category(items: list[ContentItem]) -> dict[str, list[ContentItem]]:
+    """按顶层分类分组:键是 category_path 的首段(如 "ai-research")。
 
-    by_parent=False:按完整路径(如 "ai-research/ai-papers")分组
-    by_parent=True: 按父分类前缀(如 "ai-research")分组,用于主题去重
-
-    无 analysis 的条目被跳过(无分类路径)。
+    无 analysis 或分类路径为空的条目被跳过。
     """
     grouped: dict[str, list[ContentItem]] = defaultdict(list)
     for item in items:
         if not item.processing or not item.processing.analysis:
             continue
         path = item.processing.analysis.category_path
-        if not path:
-            continue
-        key = path.split("/", 1)[0] if by_parent and "/" in path else path
-        grouped[key].append(item)
+        if path:
+            grouped[path.split("/", 1)[0]].append(item)
     return dict(grouped)
