@@ -76,7 +76,6 @@ class Config(BaseModel):
     categories: dict[str, dict[str, Any]]  # 原始分类段,交给 CategoryRegistry 解析
     sources: list[RSSSourceConfig]  # 仅启用源
     outputs: OutputsConfig
-    rsshub_base_url: str | None
     data_dir: Path
     freshness: FreshnessConfig
     queue: QueueConfig

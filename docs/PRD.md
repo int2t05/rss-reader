@@ -18,7 +18,7 @@
 
 ### 已实现
 
-- **RSS 聚合**:任意 RSS/Atom,`${VAR}` 展开,可选 RSSHub 路由;feed 即消息队列(无时间窗过滤),每源每轮消费上限 `queue.max_per_source`(默认 30),断点续传;正文统一转纯文本
+- **RSS 聚合**:任意 RSS/Atom,`${VAR}` 展开;feed 即消息队列(无时间窗过滤),每源每轮消费上限 `queue.max_per_source`(默认 30),断点续传;正文统一转纯文本
 - **X 账号订阅**:FxEmbed RSS(免密钥),镜像域名 + 备用 RSS 轮询,只保留账号本人帖子,链接统一为 x.com 永久链接
 - **分类体系**:7 大类(另 finance/crypto 预留)+ 子类,分类感知阈值;配置顺序即分节顺序
 - **Tier 1**:单次 LLM 分类 + 打分 + 摘要;失败的条目不推进消费位点,下次重试
@@ -63,9 +63,7 @@ flowchart LR
     DEV --> D4[reddit]
     NEWS --> N1[cn-news]
     NEWS --> N2[en-news]
-    VID --> V1[bilibili]
-    VID --> V2[youtube]
-    VID --> V3[fluxsift]
+    VID --> V1[fluxsift]
     X --> X1[labs 官方账号]
     X --> X2[people 资深开发者与研究者]
 ```

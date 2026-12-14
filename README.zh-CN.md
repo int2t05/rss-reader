@@ -12,7 +12,7 @@
 [![LLM](https://img.shields.io/badge/LLM-Anthropic%20Messages%20API-f0daba?style=flat-square)](docs/TECH.md)
 [![RSS](https://img.shields.io/badge/sources-feeds-f97316?style=flat-square&logo=rss&logoColor=white)](feeds/)
 
-抓取 RSS 源（含自建源 `auto-trend`、视频源、X 账号），经两段式 pipeline 产出中文每日简报，直接构建纯静态 HTML 发布到 GitHub Pages 与 Webhook。
+抓取 160 个 RSS/X 源（含自建源 `auto-trend`、FluxSift 与 38 个 X 账号），经两段式 pipeline 产出中文每日简报，直接构建纯静态 HTML 发布到 GitHub Pages 与 Webhook。
 
 **特色**：
 

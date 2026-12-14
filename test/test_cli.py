@@ -18,7 +18,6 @@ def _write_config(project: Path, categories: dict, feed_yml: str) -> None:
         json.dumps(
             {
                 "ai": {"model": "gpt-4o-mini", "api_key_env": "OPENAI_API_KEY"},
-                "rsshub_base_url": None,
                 "categories": categories,
                 "outputs": {"github_pages": True, "webhook": []},
             },

@@ -1,33 +1,8 @@
-# 开发者社区:GitHub Trending + 论坛 + Reddit(25 源)
-# RSSHub 路由(/ 开头)需配置 RSSHUB_BASE_URL,未配置时自动跳过
-- name: GitHub Trending Python
-  url: /github/trending/daily/python
-  category: dev-community/github-trending
-
-- name: GitHub Trending TypeScript
-  url: /github/trending/daily/typescript
-  category: dev-community/github-trending
-
-- name: GitHub Trending Go
-  url: /github/trending/daily/go
-  category: dev-community/github-trending
-
-- name: GitHub Trending Rust
-  url: /github/trending/daily/rust
-  category: dev-community/github-trending
-
+# 开发者社区:auto-trend + 论坛 + Reddit(15 源)
 # auto-trend:自建 GitHub Trending LLM 分析日报(直链 RSS)
 - name: auto-trend
   url: https://int2t05.github.io/auto-trend/feed.xml
   category: dev-community/github-trending
-
-- name: GitHub Topic LLM
-  url: /github/topics/llm
-  category: dev-community/github-topics
-
-- name: GitHub Topic Agent
-  url: /github/topics/agent
-  category: dev-community/github-topics
 
 - name: Hacker News
   url: https://hnrss.org/frontpage
@@ -83,20 +58,4 @@
 
 - name: LinuxDo
   url: https://linux.do/latest.rss
-  category: dev-community/forums
-
-- name: V2EX 热门
-  url: /v2ex/topics/hot
-  category: dev-community/forums
-
-- name: 掘金 AI 周榜
-  url: /juejin/trending/ai/weekly
-  category: dev-community/forums
-
-- name: 博客园精选
-  url: /cnblogs/pick
-  category: dev-community/forums
-
-- name: 开源中国
-  url: /oschina/news
   category: dev-community/forums

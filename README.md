@@ -10,7 +10,7 @@ English | [简体中文](README.zh-CN.md)
 
 Personal RSS aggregation and AI daily briefing system — RSS feeds x two-stage LLM pipeline x pure static HTML on GitHub Pages.
 
-Fetches RSS sources (including self-hosted feeds like `auto-trend`, video feeds and X accounts), produces daily briefings via a bounded two-stage pipeline, and publishes to GitHub Pages and Webhooks.
+Fetches 160 RSS/X sources (including self-hosted `auto-trend`, FluxSift and 38 X accounts), produces daily briefings via a bounded two-stage pipeline, and publishes to GitHub Pages and Webhooks.
 
 **Highlights**:
 

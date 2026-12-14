@@ -14,11 +14,11 @@ LLM:Anthropic Messages 协议端点(本项目用 GLM via 火山 API 网关,与 C
 flowchart TB
     subgraph 配置
         CFG[data/config.json<br/>ai · queue · digest · freshness · categories · outputs]
-        FEEDS[feeds/*.yml 210 源]
+        FEEDS[feeds/*.yml 160 源]
     end
 
     subgraph Source
-        FACTORY[build_source 工厂<br/>X feed / RSSHub 路由 / 直链]
+        FACTORY[build_source 工厂<br/>X feed / 直链]
         RSS[RSSSource<br/>每源全量抓取]
         XSRC[XSource<br/>镜像轮询 + 只留本人帖子]
     end
@@ -74,10 +74,10 @@ class Source(Protocol):
 class RSSSource:   # fetch():feed 全量,无时间窗过滤;正文与标题转纯文本
 class XSource:     # feed_urls():fixupx → fxtwitter → teapawt;fetch():只含本人帖子
 
-def build_source(config, rsshub_base_url, http_client) -> RSSSource | XSource | None
+def build_source(config, http_client) -> RSSSource | XSource
 ```
 
-`build_source` 按 URL 形态选源:X feed 地址走 `XSource`;`/` 开头走 RSSHub(无 base_url 则跳过);其余直链。
+`build_source` 按 URL 形态选源:X feed 地址走 `XSource`,其余走 `RSSSource` 直链。
 
 `XSource` 按域名顺序尝试,两轮(轮间等 10 秒),单次超时 20 秒;全部失败返回空列表并记 warning,未取到的条目留在 feed 队列里下次再取。实测(2026-12)FxEmbed 单次成功率波动很大(约 15%–50%),所以必须多域名多轮。
 
@@ -89,7 +89,6 @@ class Config(BaseModel):
     categories: dict[str, dict]   # 原始分类段,交给 CategoryRegistry
     sources: list[RSSSourceConfig]
     outputs: OutputsConfig
-    rsshub_base_url: str | None
     data_dir: Path
     freshness: FreshnessConfig    # max_age_days
     queue: QueueConfig            # max_per_source
@@ -195,7 +194,7 @@ sequenceDiagram
 | 去重状态 | SQLite(WAL) | `data/dedup.db` |
 | 读者已读状态 | localStorage | 浏览器本地,键 `rss-reader-read:<date>` |
 | 主配置 | JSON | `data/config.json` |
-| 源配置 | YAML | `feeds/*.yml`(7 文件,210 源,其中 X 账号 38 个) |
+| 源配置 | YAML | `feeds/*.yml`(7 文件,160 源,其中 X 账号 38 个) |
 
 ## 安全
 

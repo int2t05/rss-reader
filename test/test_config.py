@@ -21,7 +21,6 @@ def config_dir(tmp_path: Path) -> Path:
                     "api_key_env": "OPENAI_API_KEY",
                     "analysis_concurrency": 5,
                 },
-                "rsshub_base_url": None,
                 "digest": {"daily_limit": 12, "max_per_source": 1, "must_read": 2},
                 "categories": {
                     "ai-research": {
@@ -131,12 +130,6 @@ def test_load_config_missing_dir_raises(tmp_path: Path):
     """data/config.json 不存在时报清晰错误。"""
     with pytest.raises(FileNotFoundError):
         load_config(tmp_path)
-
-
-def test_load_config_rsshub_base_url_none(config_dir: Path):
-    """rsshub_base_url 为 None 时,配置正常加载。"""
-    cfg = load_config(config_dir)
-    assert cfg.rsshub_base_url is None
 
 
 def test_config_default_data_dir_when_none(monkeypatch: pytest.MonkeyPatch, config_dir: Path):

@@ -105,7 +105,7 @@ def _extract_content(entry: dict) -> str:
 def _entry_id(entry: dict, source_name: str) -> str:
     """生成稳定唯一 ID:源名 slug + entry 标识(id/link,回退 title+发布时间+正文)哈希。
 
-    源名作前缀不受 RSSHub base_url 变更影响;id/link 缺失时回退内容指纹避免碰撞。
+    item id 以源名作前缀;id/link 缺失时回退内容指纹避免碰撞。
     """
     entry_id = entry.get("id") or entry.get("link") or ""
     if not entry_id:

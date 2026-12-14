@@ -133,7 +133,6 @@ node --check src/publish/assets/app.js
 - Never add mock tests.
 - Never delete or narrow reserved categories (`finance`, `crypto`).
 - Never auto-commit / auto-push. Report status + diff, wait for instruction.
-- Never enable RSSHub sources without `rsshub_base_url` configured (RSSHub-prefixed URLs are silently skipped when it is null).
 - Never add a web server / API service / interactive frontend. This is a batch job. Static, dependency-free, display-only client JS in `src/publish/assets/` (theme, read marks, filters, calendar) is part of the site and must never touch the pipeline or selection logic.
 
 ## Formal docs

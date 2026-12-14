@@ -53,12 +53,10 @@ def _root(project_dir: Path | None) -> Path:
 
 
 def _build_registry(cfg: Config, http_client: httpx.AsyncClient) -> SourceRegistry:
-    """从配置构建 SourceRegistry:RSSHub 路由源根据 rsshub_base_url 决定跳过或解析。"""
+    """从配置构建 SourceRegistry。"""
     registry = SourceRegistry()
     for src_cfg in cfg.sources:
-        source = build_source(src_cfg, cfg.rsshub_base_url, http_client)
-        if source is not None:
-            registry.register(source)
+        registry.register(build_source(src_cfg, http_client))
     return registry
 
 
@@ -150,7 +148,6 @@ def run_check_config(project_dir: Path | None, config_path: str | None = None) -
     enabled = CategoryRegistry(cfg.categories).all()
     caps = sum(cat.digest_limit for cat in enabled)
     console.print(f"\n[bold]Sources:[/bold] {len(cfg.sources)} enabled")
-    console.print(f"[bold]RSSHub base URL:[/bold] {cfg.rsshub_base_url or '(disabled)'}")
     console.print(
         f"[bold]Digest:[/bold] 每日 {cfg.digest.daily_limit} 条(分类上限合计 {caps}),"
         f" 单一来源 ≤ {cfg.digest.max_per_source} 条, 必读 {cfg.digest.must_read} 条"

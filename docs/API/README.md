@@ -35,7 +35,6 @@ rss-reader 是批处理 CLI,无 HTTP 服务。本文档化 CLI 接口、配置 s
     "base_url": null,                  // 自定义端点(不带 /v1,SDK 自拼 /v1/messages;OPENAI_BASE_URL 覆盖)
     "analysis_concurrency": 20         // Tier1 并发
   },
-  "rsshub_base_url": null,             // 未配置时跳过 RSSHub 路由源
   "freshness": { "max_age_days": 7 },  // Tier2 时效硬截止
   "queue": { "max_per_source": 30 },   // 每源每轮最多消费多少条未处理条目
   "digest": {
@@ -76,8 +75,7 @@ rss-reader 是批处理 CLI,无 HTTP 服务。本文档化 CLI 接口、配置 s
 | URL 形态 | 源类型 |
 |---|---|
 | `https://fixupx.com/<handle>/feed.xml`(或 `fxtwitter.com`) | `XSource`:镜像轮询,只保留本人帖子 |
-| `/solidot` 等以 `/` 开头 | RSSHub 路由,需 `rsshub_base_url`,否则跳过 |
-| 其他 `http(s)://` | `RSSSource` 直链 |
+| `http(s)://` 直链 | `RSSSource` |
 
 ## 数据模型
 
@@ -151,7 +149,6 @@ class CategoryConfig:
 | `OPENAI_API_KEY` | 是 | LLM API key |
 | `OPENAI_BASE_URL` | 否 | 自定义网关端点(不带 `/v1`) |
 | `OPENAI_MODEL` | 否 | 覆盖 config 中的 model |
-| `RSSHUB_BASE_URL` | 否 | RSSHub 实例 URL |
 | `FLUXSIFT_FEED_URL` | 否 | FluxSift 自建视频源 RSS 地址(含 token) |
 
 ## Webhook 类型
@@ -169,7 +166,7 @@ class CategoryConfig:
 # .env
 OPENAI_API_KEY=sk-xxx                                 # 火山方舟 API key
 OPENAI_BASE_URL=https://...apigateway.../compatible   # Anthropic 协议网关(带不带 /v1 均可)
-OPENAI_MODEL=glm-5.2                                  # 覆盖 config.json 默认 gpt-4o-mini
+OPENAI_MODEL=glm-5.3-flash                            # 覆盖 config.json 默认 gpt-4o-mini
 ```
 
 CI(GitHub Actions)通过 repository secrets 注入同名变量,见 `.github/workflows/daily.yml`。

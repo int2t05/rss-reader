@@ -1,14 +1,10 @@
-# AI 研究:厂商博客 + 研究者博客 + 精选论文(25 源)
+# AI 研究:厂商博客 + 研究者博客 + 精选论文(24 源)
 - name: Anthropic News
   url: https://www.anthropic.com/news/rss.xml
   category: ai-research/ai-vendor
 
 - name: Anthropic Engineering
   url: https://www.anthropic.com/engineering/rss.xml
-  category: ai-research/ai-vendor
-
-- name: Anthropic Research
-  url: /anthropic/research
   category: ai-research/ai-vendor
 
 - name: OpenAI News

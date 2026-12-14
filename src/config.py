@@ -56,14 +56,12 @@ def load_config(project_dir: Path | None = None, config_path: str | None = None)
         raise FileNotFoundError(f"Config file not found: {config_file}")
 
     raw = json.loads(config_file.read_text(encoding="utf-8"))
-    rsshub_base_url = raw.get("rsshub_base_url")
 
     return Config(
         ai=AIConfig.model_validate(raw.get("ai", {})),
         categories=raw.get("categories", {}),
         sources=_load_feeds(project_dir / "feeds"),
         outputs=OutputsConfig.model_validate(raw.get("outputs", {})),
-        rsshub_base_url=expand_env(rsshub_base_url) if rsshub_base_url else None,
         data_dir=data_dir,
         freshness=FreshnessConfig.model_validate(raw.get("freshness", {})),
         queue=QueueConfig.model_validate(raw.get("queue", {})),

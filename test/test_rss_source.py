@@ -48,27 +48,10 @@ def test_rss_source_is_source_protocol():
     assert callable(src.fetch)
 
 
-def test_rsshub_source_when_no_base_url_skips():
-    """rsshub_base_url=None 时,RSSHub 路由源(/ 开头)返回 None。"""
-    cfg = RSSSourceConfig(name="Solidot", url="/solidot", category="tech-news/cn-news")
-    src = build_source(cfg, rsshub_base_url=None, http_client=None)  # type: ignore[arg-type]
-    assert src is None
-
-
-def test_rsshub_source_when_base_url_prepends():
-    """rsshub_base_url 存在时,/solidot 解析为 {base}/solidot。"""
-    cfg = RSSSourceConfig(name="Solidot", url="/solidot", category="tech-news/cn-news")
-    src = build_source(cfg, rsshub_base_url="https://rsshub.app", http_client=None)  # type: ignore[arg-type]
-    assert src is not None
-    assert isinstance(src, RSSSource)
-    assert src.config.url == "https://rsshub.app/solidot"
-
-
-def test_rsshub_source_passthrough_for_http_url():
-    """http 开头的直链源不受 rsshub_base_url 影响。"""
+def test_build_source_returns_rss_source_for_direct_http_url():
+    """http(s) 直链源走 RSSSource,URL 原样保留。"""
     cfg = RSSSourceConfig(name="HN", url="https://hnrss.org/frontpage", category="dev-community/forums")
-    src = build_source(cfg, rsshub_base_url="https://rsshub.app", http_client=None)  # type: ignore[arg-type]
-    assert src is not None
+    src = build_source(cfg, http_client=None)  # type: ignore[arg-type]
     assert isinstance(src, RSSSource)
     assert src.config.url == "https://hnrss.org/frontpage"
 
@@ -76,7 +59,7 @@ def test_rsshub_source_passthrough_for_http_url():
 def test_build_source_returns_x_source_for_x_feed():
     """X feed 地址走 XSource。"""
     cfg = RSSSourceConfig(name="OpenAI", url="https://fixupx.com/OpenAI/feed.xml", category="x/labs")
-    src = build_source(cfg, rsshub_base_url=None, http_client=None)  # type: ignore[arg-type]
+    src = build_source(cfg, http_client=None)  # type: ignore[arg-type]
     assert isinstance(src, XSource)
     assert src.handle == "OpenAI"
 

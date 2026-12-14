@@ -1,4 +1,4 @@
-# 系统工程:大厂工程博客 + 基础设施厂商 + 框架官方 + 中文技术媒体(31 源)
+# 系统工程:大厂工程博客 + 基础设施厂商 + 框架官方 + 中文技术媒体(30 源)
 - name: Cloudflare Blog
   url: https://blog.cloudflare.com/rss/
   category: systems/eng-blog
@@ -77,10 +77,6 @@
 
 - name: PayPal Tech
   url: https://medium.com/feed/paypal-tech
-  category: systems/eng-blog
-
-- name: Uber Engineering
-  url: /uber/blog
   category: systems/eng-blog
 
 - name: Stripe Blog
