@@ -14,7 +14,7 @@ LLM:Anthropic Messages 协议端点(本项目用 GLM via 火山 API 网关,与 C
 flowchart TB
     subgraph 配置
         CFG[data/config.json<br/>ai · queue · digest · freshness · categories · outputs]
-        FEEDS[feeds/*.yml 159 源]
+        FEEDS[feeds/*.yml 183 源]
     end
 
     subgraph Source
@@ -194,7 +194,7 @@ sequenceDiagram
 | 去重状态 | SQLite(WAL) | `data/dedup.db` |
 | 读者已读状态 | localStorage | 浏览器本地,键 `rss-reader-read:<date>` |
 | 主配置 | JSON | `data/config.json` |
-| 源配置 | YAML | `feeds/*.yml`(6 文件,159 源,其中 X 账号 38 个) |
+| 源配置 | YAML | `feeds/*.yml`(6 文件,183 源,其中 X 账号 62 个) |
 
 ## 安全
 

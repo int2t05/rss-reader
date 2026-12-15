@@ -1,4 +1,4 @@
-# X 账号时间线(38 个):经 FxEmbed 的 RSS 读取,只保留账号本人帖子,转推不进队列
+# X 账号时间线(62 个):经 FxEmbed 的 RSS 读取,只保留账号本人帖子,转推不进队列
 # labs = LLM 厂商官方账号;people = 资深开发者、研究者与创作者
 # 增删账号直接改本文件;停用某个账号可加一行 enabled: false
 
@@ -154,4 +154,100 @@
 
 - name: "Matt Pocock"
   url: https://fixupx.com/mattpocockuk/feed.xml
+  category: x/people
+
+- name: "Dario Amodei"
+  url: https://fixupx.com/DarioAmodei/feed.xml
+  category: x/people
+
+- name: "Mike Krieger"
+  url: https://fixupx.com/mikeyk/feed.xml
+  category: x/people
+
+- name: "Amanda Askell"
+  url: https://fixupx.com/AmandaAskell/feed.xml
+  category: x/people
+
+- name: "Thariq Shihipar"
+  url: https://fixupx.com/trq212/feed.xml
+  category: x/people
+
+- name: "Josh Woodward"
+  url: https://fixupx.com/joshwoodward/feed.xml
+  category: x/people
+
+- name: "Oriol Vinyals"
+  url: https://fixupx.com/OriolVinyalsML/feed.xml
+  category: x/people
+
+- name: "Koray Kavukcuoglu"
+  url: https://fixupx.com/koraykv/feed.xml
+  category: x/people
+
+- name: "Lauren Tan（poteto）"
+  url: https://fixupx.com/poteto/feed.xml
+  category: x/people
+
+- name: "Peter Steinberger"
+  url: https://fixupx.com/steipete/feed.xml
+  category: x/people
+
+- name: "Mitchell Hashimoto"
+  url: https://fixupx.com/mitchellh/feed.xml
+  category: x/people
+
+- name: "Sebastian Raschka"
+  url: https://fixupx.com/rasbt/feed.xml
+  category: x/people
+
+- name: "Chip Huyen"
+  url: https://fixupx.com/chipro/feed.xml
+  category: x/people
+
+- name: "Nathan Lambert"
+  url: https://fixupx.com/natolambert/feed.xml
+  category: x/people
+
+- name: "Hamel Husain"
+  url: https://fixupx.com/HamelHusain/feed.xml
+  category: x/people
+
+- name: "Eugene Yan"
+  url: https://fixupx.com/eugeneyan/feed.xml
+  category: x/people
+
+- name: "François Chollet"
+  url: https://fixupx.com/fchollet/feed.xml
+  category: x/people
+
+- name: "林俊旸（Junyang Lin）"
+  url: https://fixupx.com/JustinLin610/feed.xml
+  category: x/people
+
+- name: "歸藏"
+  url: https://fixupx.com/op7418/feed.xml
+  category: x/people
+
+- name: "数字生命卡兹克"
+  url: https://fixupx.com/Khazix0918/feed.xml
+  category: x/people
+
+- name: "Orange（橘子）"
+  url: https://fixupx.com/oran_ge/feed.xml
+  category: x/people
+
+- name: "Anthony Fu"
+  url: https://fixupx.com/antfu7/feed.xml
+  category: x/people
+
+- name: "尤雨溪（Evan You）"
+  url: https://fixupx.com/youyuxi/feed.xml
+  category: x/people
+
+- name: "DIYgod"
+  url: https://fixupx.com/DIYgod/feed.xml
+  category: x/people
+
+- name: "Randy"
+  url: https://fixupx.com/randyloop/feed.xml
   category: x/people
