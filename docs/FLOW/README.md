@@ -25,7 +25,7 @@ flowchart TB
 flowchart TB
     CFG[RSSSourceConfig] --> BUILD[build_source]
     BUILD --> ISX{X feed 地址?}
-    ISX -->|是| X[XSource<br/>fixupx → fxtwitter → teapawt<br/>两轮,只留本人帖子]
+    ISX -->|是| X[XSource<br/>低并发 2 + fxtwitter/fixupx RSS/Atom<br/>→ syndication 兜底 + 429 熔断]
     ISX -->|否| RSS[RSSSource]
     RSS --> PARSE[parse_feed<br/>feedparser + HTML 转纯文本]
     X --> PARSE

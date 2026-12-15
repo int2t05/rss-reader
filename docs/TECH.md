@@ -14,7 +14,7 @@ LLM:Anthropic Messages 协议端点(本项目用 GLM via 火山 API 网关,与 C
 flowchart TB
     subgraph 配置
         CFG[data/config.json<br/>ai · queue · digest · freshness · categories · outputs]
-        FEEDS[feeds/*.yml 160 源]
+        FEEDS[feeds/*.yml 159 源]
     end
 
     subgraph Source
@@ -72,7 +72,7 @@ class Source(Protocol):
     async def fetch(self) -> list[ContentItem]: ...  # feed 全量(队列)
 
 class RSSSource:   # fetch():feed 全量,无时间窗过滤;正文与标题转纯文本
-class XSource:     # feed_urls():fixupx → fxtwitter → teapawt;fetch():只含本人帖子
+class XSource:     # feed_urls():fxtwitter/fixupx RSS/Atom → syndication;低并发+429熔断,只含本人帖子
 
 def build_source(config, http_client) -> RSSSource | XSource
 ```
@@ -194,7 +194,7 @@ sequenceDiagram
 | 去重状态 | SQLite(WAL) | `data/dedup.db` |
 | 读者已读状态 | localStorage | 浏览器本地,键 `rss-reader-read:<date>` |
 | 主配置 | JSON | `data/config.json` |
-| 源配置 | YAML | `feeds/*.yml`(7 文件,160 源,其中 X 账号 38 个) |
+| 源配置 | YAML | `feeds/*.yml`(6 文件,159 源,其中 X 账号 38 个) |
 
 ## 安全
 

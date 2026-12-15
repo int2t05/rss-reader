@@ -12,7 +12,7 @@
 [![LLM](https://img.shields.io/badge/LLM-Anthropic%20Messages%20API-f0daba?style=flat-square)](docs/TECH.md)
 [![RSS](https://img.shields.io/badge/sources-feeds-f97316?style=flat-square&logo=rss&logoColor=white)](feeds/)
 
-抓取 160 个 RSS/X 源（含自建源 `auto-trend`、FluxSift 与 38 个 X 账号），经两段式 pipeline 产出中文每日简报，直接构建纯静态 HTML 发布到 GitHub Pages 与 Webhook。
+抓取 159 个 RSS/X 源（含自建源 `auto-trend` 与 38 个 X 账号），经两段式 pipeline 产出中文每日简报，直接构建纯静态 HTML 发布到 GitHub Pages 与 Webhook。
 
 **特色**：
 
@@ -21,7 +21,7 @@
 - **两段式 pipeline**：Tier 1 分类 + 打分 + 摘要 / Tier 2 选取 + 去重，LLM 调用有界（无 Agent 循环）
 - **X 账号订阅**：经 FxEmbed 的 RSS 读取（免密钥），只保留账号本人帖子，转推不进队列
 - **断点续传**：DedupStore 跨轮去重，每条目恰好处理一次；Tier 1 失败的条目下次重试
-- **7 大类分类树**（另 finance/crypto 预留）+ 分类感知阈值；自建源产出 RSS 即可接入，零适配
+- **6 大类分类树**（另 finance/crypto 预留）+ 分类感知阈值；自建源产出 RSS 即可接入，零适配
 
 ## 快速开始
 

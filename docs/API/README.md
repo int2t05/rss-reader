@@ -149,7 +149,6 @@ class CategoryConfig:
 | `OPENAI_API_KEY` | 是 | LLM API key |
 | `OPENAI_BASE_URL` | 否 | 自定义网关端点(不带 `/v1`) |
 | `OPENAI_MODEL` | 否 | 覆盖 config 中的 model |
-| `FLUXSIFT_FEED_URL` | 否 | FluxSift 自建视频源 RSS 地址(含 token) |
 
 ## Webhook 类型
 

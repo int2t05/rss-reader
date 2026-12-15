@@ -3,6 +3,7 @@
 样本 test/fixtures/x_timeline.xml 取自 2026-12-14 抓取的 @DrJimFan 时间线(前 24 条本人帖子 + 3 条转推)。
 """
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -11,7 +12,13 @@ import pytest
 
 from src.models import ContentItem, RSSSourceConfig
 from src.sources.rss import parse_feed
-from src.sources.x import XSource, keep_own_posts, x_handle
+from src.sources.x import (
+    HostCircuitBreaker,
+    XSource,
+    keep_own_posts,
+    parse_syndication,
+    x_handle,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "x_timeline.xml"
 
@@ -40,14 +47,98 @@ def test_x_handle_ignores_other_urls():
 
 
 def test_feed_urls_mirrors_then_fallback():
-    """候选地址:两个镜像域名在前,独立备用 RSS 在后。"""
+    """候选地址:FxEmbed RSS/Atom 镜像在前,Twitter Syndication 在后。"""
     source = XSource(_config("OpenAI"), http_client=None)  # type: ignore[arg-type]
     assert source.feed_urls() == [
-        "https://fixupx.com/OpenAI/feed.xml",
         "https://fxtwitter.com/OpenAI/feed.xml",
-        "https://teapawt.org/OpenAI/rss",
+        "https://fixupx.com/OpenAI/feed.xml",
+        "https://fxtwitter.com/OpenAI/feed.atom.xml",
+        "https://syndication.twitter.com/srv/timeline-profile/screen-name/OpenAI",
     ]
     assert source.category == "x/people"
+
+
+def test_parse_syndication_filters_reposts_and_matches_fxembed_id():
+    """Syndication 解析只保留本人帖子、附加引用帖正文,且去重 ID 与 FxEmbed 规范链接一致。"""
+    sample_payload = {
+        "props": {
+            "pageProps": {
+                "timeline": {
+                    "entries": [
+                        {
+                            "type": "tweet",
+                            "content": {
+                                "tweet": {
+                                    "id_str": "2118380814916559028",
+                                    "full_text": "We released VFlash today.",
+                                    "created_at": "Thu Nov 05 16:31:58 +0000 2026",
+                                    "user": {"screen_name": "DrJimFan"},
+                                    "quoted_tweet": {"full_text": "Quoted benchmark details."},
+                                }
+                            },
+                        },
+                        {
+                            "type": "tweet",
+                            "content": {
+                                "tweet": {
+                                    "id_str": "999999999",
+                                    "full_text": "RT @other: reposted",
+                                    "created_at": "Thu Nov 05 17:00:00 +0000 2026",
+                                    "user": {"screen_name": "DrJimFan"},
+                                    "retweeted_status": {"id_str": "888888888"},
+                                }
+                            },
+                        },
+                    ]
+                }
+            }
+        }
+    }
+    html = f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(sample_payload)}</script></html>'
+    items = keep_own_posts(parse_syndication(html, _config("DrJimFan")), "DrJimFan")
+    assert len(items) == 1
+    assert items[0].url == "https://x.com/DrJimFan/status/2118380814916559028"
+    assert "Quoted benchmark details." in items[0].content
+    assert items[0].metadata["handle"] == "DrJimFan"
+    # 与 FxEmbed 样本里同一条推文的去重 ID 必须一致,避免跨通道重复消费
+    fx_item = next(
+        it for it in keep_own_posts(_fixture_items(), "DrJimFan")
+        if it.url.endswith("/2118380814916559028")
+    )
+    assert items[0].id == fx_item.id
+
+
+async def test_circuit_breaker_skips_host_after_consecutive_429():
+    """同一主机连续 429 达阈值后在本轮熔断跳过,请求自动落到下一可用通道。"""
+    hits: list[str] = []
+    rss_xml = FIXTURE.read_text(encoding="utf-8")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        hits.append(request.url.host)
+        if request.url.host == "fxtwitter.com":
+            return httpx.Response(429, text="rate limited")
+        if request.url.host == "fixupx.com":
+            return httpx.Response(200, text=rss_xml)
+        return httpx.Response(500, text="unexpected")
+
+    breaker = HostCircuitBreaker(threshold=2)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        for _ in range(3):
+            src = XSource(
+                _config("DrJimFan"),
+                client,
+                breaker=breaker,
+                request_delay=0,
+                retry_delay=0,
+                rounds=1,
+            )
+            items = await src.fetch()
+            assert len(items) == 24
+
+    # 仅前 2 次触发 fxtwitter.com 429,第 3 次起已熔断不再请求 fxtwitter.com
+    assert hits.count("fxtwitter.com") == 2
+    assert hits.count("fixupx.com") == 3
+    assert breaker.is_open("fxtwitter.com") is True
 
 
 def test_fixture_contains_own_posts_and_reposts():

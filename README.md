@@ -10,7 +10,7 @@ English | [简体中文](README.zh-CN.md)
 
 Personal RSS aggregation and AI daily briefing system — RSS feeds x two-stage LLM pipeline x pure static HTML on GitHub Pages.
 
-Fetches 160 RSS/X sources (including self-hosted `auto-trend`, FluxSift and 38 X accounts), produces daily briefings via a bounded two-stage pipeline, and publishes to GitHub Pages and Webhooks.
+Fetches 159 RSS/X sources (including self-hosted `auto-trend` and 38 X accounts), produces daily briefings via a bounded two-stage pipeline, and publishes to GitHub Pages and Webhooks.
 
 **Highlights**:
 
@@ -19,7 +19,7 @@ Fetches 160 RSS/X sources (including self-hosted `auto-trend`, FluxSift and 38 X
 - **Two-stage pipeline**: Tier 1 classification + scoring + summarization / Tier 2 selection + deduplication, with bounded LLM calls (no agent loops)
 - **X accounts**: read through FxEmbed RSS (no API key), only the account's own posts — reposts never enter the queue
 - **Checkpoint resume**: `DedupStore` (SQLite WAL) ensures each item is processed once; items whose Tier 1 failed are retried next run
-- **7 primary categories** with category-aware thresholds (plus reserved `finance` / `crypto`); self-hosted sources plug in by producing RSS
+- **6 primary categories** with category-aware thresholds (plus reserved `finance` / `crypto`); self-hosted sources plug in by producing RSS
 
 ## Quick Start
 

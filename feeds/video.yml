@@ -1,5 +1,0 @@
-# 视频:FluxSift 自建视频分析(B 站/抖音收藏夹)
-# URL 与 token 通过 ${FLUXSIFT_FEED_URL} 环境变量注入(GitHub Secret),避免密钥入库
-- name: FluxSift
-  url: ${FLUXSIFT_FEED_URL}
-  category: video/fluxsift

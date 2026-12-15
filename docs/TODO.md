@@ -4,7 +4,7 @@
 
 | 编号 | 位置 | 问题 | 严重度 |
 |---|---|---|---|
-| F1 | `src/sources/x.py` | FxEmbed 依赖 X 的游客接口,单次成功率波动大(约 15%–50%);teapawt 备用地址当时返回 429,格式未验证。失败账号当天没有新帖,靠 feed 队列在后续运行补回,高产账号可能漏帖 | Important |
+| F1 | `src/sources/x.py` | FxEmbed 依赖 X 游客接口,高并发易触发 404/500。已收敛为 X 源独立低并发(2)+ 温和间隔 + Atom/Twitter Syndication 兜底 + 主机级 429 熔断;失败账号靠 feed 队列后续补回 | Important |
 | F2 | `feeds/research.yml` | Papers with Code 暂无官方 RSS,`papers-other` 由期刊会议源填充 | Optional |
 | F3 | `data/summaries/` 与 `docs/_posts/` | 两处归档内容重复(`data/summaries/` 仅 24 期,`docs/_posts/` 完整),可考虑只保留 `docs/_posts/` | Optional |
 

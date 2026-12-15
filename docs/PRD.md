@@ -20,7 +20,7 @@
 
 - **RSS 聚合**:任意 RSS/Atom,`${VAR}` 展开;feed 即消息队列(无时间窗过滤),每源每轮消费上限 `queue.max_per_source`(默认 30),断点续传;正文统一转纯文本
 - **X 账号订阅**:FxEmbed RSS(免密钥),镜像域名 + 备用 RSS 轮询,只保留账号本人帖子,链接统一为 x.com 永久链接
-- **分类体系**:7 大类(另 finance/crypto 预留)+ 子类,分类感知阈值;配置顺序即分节顺序
+- **分类体系**:6 大类(另 finance/crypto 预留)+ 子类,分类感知阈值;配置顺序即分节顺序
 - **Tier 1**:单次 LLM 分类 + 打分 + 摘要;失败的条目不推进消费位点,下次重试
 - **Tier 2**:URL 去重 + 分类阈值 + 批量主题去重 + 阅读预算(单一来源上限 → 分类配额 → 每日总量)
 - **今日必读**:已选条目中分数最高的 N 条(每个来源至多一条),单独成节置于最前
@@ -40,12 +40,11 @@
 
 ```mermaid
 flowchart LR
-    ROOT[7 大类] --> AI[ai-research<br/>AI 研究 7.0/5]
+    ROOT[6 大类] --> AI[ai-research<br/>AI 研究 7.0/5]
     ROOT --> RES[research<br/>论文科研 7.0/4]
     ROOT --> SYS[systems<br/>系统工程 5.0/3]
     ROOT --> DEV[dev-community<br/>开发者社区 5.0/3]
     ROOT --> NEWS[tech-news<br/>科技资讯 4.0/3]
-    ROOT --> VID[video<br/>视频 4.0/2]
     ROOT --> X[x<br/>X 动态 6.0/4]
     AI --> A1[ai-vendor 厂商]
     AI --> A2[ai-researcher 研究者]
@@ -63,7 +62,6 @@ flowchart LR
     DEV --> D4[reddit]
     NEWS --> N1[cn-news]
     NEWS --> N2[en-news]
-    VID --> V1[fluxsift]
     X --> X1[labs 官方账号]
     X --> X2[people 资深开发者与研究者]
 ```

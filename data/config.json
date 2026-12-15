@@ -52,13 +52,6 @@
       "digest_limit": 3,
       "children": ["cn-news", "en-news"]
     },
-    "video": {
-      "enabled": true,
-      "display_name": "视频",
-      "threshold": 4.0,
-      "digest_limit": 2,
-      "children": ["fluxsift"]
-    },
     "x": {
       "enabled": true,
       "display_name": "X 动态",

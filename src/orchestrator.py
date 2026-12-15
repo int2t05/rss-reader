@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from datetime import UTC, datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -27,6 +27,7 @@ from src.publish.webhook import WebhookPublisher
 from src.render.markdown import render_markdown
 from src.sources.factory import build_source
 from src.sources.registry import SourceRegistry
+from src.sources.x import HostCircuitBreaker, XSource
 from src.storage.dedup import DedupStore
 from src.storage.summaries import SummaryStore
 
@@ -34,8 +35,12 @@ logger = logging.getLogger(__name__)
 console = Console()  # 结果输出走 stdout,便于管道
 err_console = Console(stderr=True)  # 进度/告警走 stderr
 
-# 抓取并发上限:同时最多请求这么多个源,避免对第三方服务瞬时打满
+# 抓取并发上限:普通 RSS 并发 20;X 源单独低并发 2,避免 38 个账号瞬时打爆上游触发风控
 _FETCH_CONCURRENCY = 20
+_X_FETCH_CONCURRENCY = 2
+
+# 北京时间(UTC+8):与 daily.yml 防重检查时区一致,避免跨 UTC 零点覆盖前一天简报
+_BJ_TZ = timezone(timedelta(hours=8))
 
 
 def _load(project_dir: Path | None, config_path: str | None) -> Config | None:
@@ -53,20 +58,26 @@ def _root(project_dir: Path | None) -> Path:
 
 
 def _build_registry(cfg: Config, http_client: httpx.AsyncClient) -> SourceRegistry:
-    """从配置构建 SourceRegistry。"""
+    """从配置构建 SourceRegistry,为本轮 X 源共享同一个 429 熔断器。"""
     registry = SourceRegistry()
+    x_breaker = HostCircuitBreaker()
     for src_cfg in cfg.sources:
-        registry.register(build_source(src_cfg, http_client))
+        registry.register(build_source(src_cfg, http_client, x_breaker=x_breaker))
     return registry
 
 
 async def _gather_fetches(registry: SourceRegistry) -> list[tuple[str, list[ContentItem]]]:
-    """并发执行所有源 fetch,返回按源分组的 (源名, 条目列表)。单源失败记 warning 返回空组。"""
+    """并发执行所有源 fetch,返回按源分组的 (源名, 条目列表)。单源失败记 warning 返回空组。
+
+    普通 RSS 与 X 源使用独立信号量:RSS 保持 20 并发,X 源限制为 2 并发以降低上游风控。
+    """
     sources = registry.all()
-    semaphore = asyncio.Semaphore(_FETCH_CONCURRENCY)
+    rss_sem = asyncio.Semaphore(_FETCH_CONCURRENCY)
+    x_sem = asyncio.Semaphore(_X_FETCH_CONCURRENCY)
 
     async def _fetch_one(source) -> list[ContentItem]:
-        async with semaphore:
+        sem = x_sem if isinstance(source, XSource) else rss_sem
+        async with sem:
             try:
                 return await source.fetch()
             except Exception as e:
@@ -317,8 +328,8 @@ async def run_pipeline(
         max_age_days = max(max_age_days, (until - date).days + 1)
     selector = _build_selector(cfg, registry, client, max_age_days)
 
-    # 时效基准:区间回填用区间终点,单日回填用回填日期,正常运行用当前 UTC 时间
-    now = until or date or datetime.now(UTC)
+    # 时效基准与出刊日期:区间回填用区间终点,单日回填用回填日期,正常运行用当前北京时间(与 daily.yml 一致)
+    now = until or date or datetime.now(_BJ_TZ)
 
     # Tier 1: 分类 + 打分 + 摘要
     err_console.print(f"[bold]Tier 1: Classifying {len(items)} items...[/bold]")

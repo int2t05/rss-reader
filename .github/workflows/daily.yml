@@ -68,7 +68,6 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          FLUXSIFT_FEED_URL: ${{ secrets.FLUXSIFT_FEED_URL }}
           BACKFILL_DATE: ${{ github.event.inputs.date }}
           BACKFILL_UNTIL: ${{ github.event.inputs.until }}
         run: |
@@ -99,7 +98,7 @@ jobs:
             if [[ -n "$BACKFILL_DATE" && -n "$BACKFILL_UNTIL" ]]; then
               MSG_DATE="${BACKFILL_DATE}..${BACKFILL_UNTIL}"
             else
-              MSG_DATE="${BACKFILL_DATE:-$(date -u +%Y-%m-%d)}"
+              MSG_DATE="${BACKFILL_DATE:-$(TZ=Asia/Shanghai date +%F)}"
             fi
             git commit -m "docs(daily): $MSG_DATE briefing"
             # 运行期间可能有新 push,rebase 后再推,避免 fast-forward 拒绝
