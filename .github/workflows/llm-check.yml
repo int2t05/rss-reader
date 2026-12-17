@@ -1,0 +1,57 @@
+name: LLM Endpoint Check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/llm-check.yml'
+
+permissions: {}
+
+jobs:
+  check-llm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Anthropic-compatible LLM endpoint
+        env:
+          API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          MODEL: ${{ secrets.OPENAI_MODEL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+
+          key = os.environ.get("API_KEY", "").strip()
+          base = os.environ.get("BASE_URL", "").strip().rstrip("/")
+          model = os.environ.get("MODEL", "").strip()
+          if not (key and base and model):
+              sys.exit("Missing OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL")
+
+          if base.endswith("/v1"):
+              base = base[:-3]
+          url = f"{base}/v1/messages"
+          body = json.dumps({
+              "model": model,
+              "max_tokens": 32,
+              "messages": [{"role": "user", "content": "reply OK"}],
+          }).encode()
+          req = urllib.request.Request(
+              url,
+              data=body,
+              headers={
+                  "Authorization": f"Bearer {key}",
+                  "anthropic-version": "2023-06-01",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  data = json.loads(resp.read().decode())
+                  if data.get("type") != "message":
+                      sys.exit(f"Unexpected Anthropic payload type={data.get('type')}")
+                  print(f"OK url={url} model={model} stop_reason={data.get('stop_reason')}")
+          except urllib.error.HTTPError as e:
+              sys.exit(f"HTTP {e.code} url={url} body={e.read().decode(errors='replace')[:300]}")
+          PY
